@@ -157,16 +157,35 @@ export class UI {
     this.el.chicks.textContent = g.stats.chicks;
     this.el.wave.textContent = 'FALA ' + g.wave;
     if (this._lives !== g.lives) {
-      this._lives = g.lives;
-      this.el.lives.innerHTML = '';
-      for (let i = 0; i < g.maxLives; i++) {
-        const im = document.createElement('img');
-        im.src = this.roosterIcon;
-        if (i >= g.lives) im.className = 'lost';
-        this.el.lives.appendChild(im);
+      // pełna przebudowa tylko na starcie gry; utratę życia animuje breakHeart()
+      if (this._lives === -1 || g.lives > this._lives) {
+        this.el.lives.innerHTML = '';
+        for (let i = 0; i < g.maxLives; i++) {
+          const h = this._makeHeart();
+          if (i >= g.lives) h.classList.add('broken', 'lost');
+          this.el.lives.appendChild(h);
+        }
       }
-      this.el.lives.classList.remove('bump'); void this.el.lives.offsetWidth; this.el.lives.classList.add('bump');
+      this._lives = g.lives;
     }
+  }
+
+  // serduszko życia: dwie połówki tego samego SVG przycięte zygzakiem pęknięcia
+  _makeHeart() {
+    const svg = '<svg viewBox="0 0 32 30"><path d="M16 28.5C6.5 21 1.5 15.5 1.5 9.5A7.2 7.2 0 0 1 16 6.2A7.2 7.2 0 0 1 30.5 9.5C30.5 15.5 25.5 21 16 28.5Z"/>'
+      + '<path class="shine" d="M7 7.5a3.5 3.5 0 0 1 4.5-1.6" /></svg>';
+    const h = document.createElement('span');
+    h.className = 'hrt';
+    h.innerHTML = `<span class="half l">${svg}</span><span class="half r">${svg}</span><span class="crack"></span>`;
+    return h;
+  }
+
+  // animacja pęknięcia serduszka nr index (0 = pierwsze z lewej)
+  breakHeart(index) {
+    const h = this.el.lives.children[index];
+    if (!h || h.classList.contains('broken')) return;
+    h.classList.add('broken');
+    setTimeout(() => h.classList.add('lost'), 1100);
   }
 
   // stan przycisku akcji: idle | ready | busy | jail

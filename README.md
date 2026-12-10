@@ -46,7 +46,8 @@ Pełny opis sterowania i zasad jest też w grze: przycisk **INSTRUKCJA** w prawy
 6. **KUKURYKU!** Kogut pieje z zachwytu: kury w zasięgu podskakują, siedzące czekają dłużej, a idące biegną szybciej do gniazda najbliżej koguta. Z kurnika od razu wybiega nowa kura. Ale uwaga: gospodarz na wybiegu słyszy pianie i idzie sprawdzić, co się dzieje.
 7. Co kilkanaście sekund na wybieg wchodzi **gospodarz**. Ma stożek wzroku (żółty). Jeśli przyłapie cię w trakcie akcji, zaczyna się pościg (stożek robi się czerwony, nad głową pojawia się „!”).
 8. Uciekaj i kluczyj. Stóg siana, taczka i karcer zasłaniają widok. Po ok. 7,5 s albo po ok. 2,8 s bez kontaktu wzrokowego gospodarz odpuszcza.
-9. Złapany kogut ląduje w **karcerze**: tracisz życie. Klikaj, żeby szybciej się wyrwać. Po 3 odsiadkach gra się kończy.
+9. Złapany kogut ląduje w **karcerze**. Klikaj, żeby szybciej się wyrwać.
+10. **Życia = 3 serduszka** u góry ekranu. Serduszko pęka na pół, gdy kogut trafi do karceru albo lis ucieknie z kurą za płot (dopóki lis jest na podwórku, kurę można jeszcze uratować). Pęknięciu towarzyszy trzask (`_crack` w `SoundManager`), lekkie drżenie ekranu, wibracja telefonu i animacja rozłupania. Po 3 pęknięciach gra się kończy.
 10. Co 400 punktów zaczyna się nowa **fala**: dodatkowe gniazdo, więcej kur, częstsze wizyty, szybszy i bardziej czujny gospodarz.
 11. Kura, która za długo czeka na gnieździe, obraża się i wraca do kurnika (♥ zaczyna migać na pomarańczowo).
 

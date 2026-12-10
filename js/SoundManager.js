@@ -272,6 +272,28 @@ export class SoundManager {
     }
   }
   // Gdakanie: krótkie impulsy FM o opadającej wysokości.
+  // pęknięcie serduszka: ostry trzask szumu + opadający "krak" + głuche tąpnięcie
+  _crack(t) {
+    const c = this.ctx;
+    const n = c.createBufferSource(); n.buffer = this.noiseBuf;
+    const hp = c.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 1800;
+    const gn = c.createGain();
+    gn.gain.setValueAtTime(0.0001, t); gn.gain.exponentialRampToValueAtTime(0.9, t + 0.004);
+    gn.gain.exponentialRampToValueAtTime(0.25, t + 0.05); gn.gain.exponentialRampToValueAtTime(0.0001, t + 0.22);
+    n.connect(hp).connect(gn).connect(this.master); n.start(t, Math.random()); n.stop(t + 0.25);
+    // drugi, krótszy trzask (pękanie "na raty")
+    const n2 = c.createBufferSource(); n2.buffer = this.noiseBuf;
+    const bp = c.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 3200; bp.Q.value = 1.5;
+    const g2 = c.createGain();
+    g2.gain.setValueAtTime(0.0001, t + 0.07); g2.gain.exponentialRampToValueAtTime(0.6, t + 0.075); g2.gain.exponentialRampToValueAtTime(0.0001, t + 0.16);
+    n2.connect(bp).connect(g2).connect(this.master); n2.start(t + 0.07, Math.random()); n2.stop(t + 0.2);
+    this._osc('square', 900, t, 0.06, 0.1);
+    const o = c.createOscillator(); o.type = 'sine';
+    o.frequency.setValueAtTime(120, t); o.frequency.exponentialRampToValueAtTime(45, t + 0.25);
+    const go = c.createGain(); go.gain.setValueAtTime(0.6, t); go.gain.exponentialRampToValueAtTime(0.0001, t + 0.3);
+    o.connect(go).connect(this.master); o.start(t); o.stop(t + 0.32);
+  }
+
   // krótkie, piskliwe szczeknięcie lisa: dwa "jip!"
   _yip(t) {
     for (let i = 0; i < 2; i++) {

@@ -253,7 +253,8 @@ export class Fox extends Entity {
     const g = this.game;
     if (this.prey) {
       g.stats.lost = (g.stats.lost || 0) + 1;
-      g.ui.toast('Lis uciekł z kurą…', 'warn');
+      g.ui.toast('Lis uciekł z kurą! −1 ❤', 'warn');
+      if (g.overT <= 0) g.loseLife();
       this.prey.remove();
       this.prey = null;
     }

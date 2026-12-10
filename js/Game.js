@@ -418,15 +418,25 @@ export class Game {
     this.shakeT = 0.4;
   }
 
+  // utrata życia: serduszko pęka, trzask, drżenie ekranu, wibracja
+  loseLife() {
+    if (this.lives <= 0) return;
+    this.lives--;
+    this.ui.breakHeart(this.lives);
+    this.sound.play('crack');
+    this.shakeT = Math.max(this.shakeT, 0.35);
+    this.vibrate([90, 40, 200]);
+    if (this.lives <= 0 && this.overT <= 0) this.overT = 1.8;
+  }
+
   onJailed() {
     if (this.overT > 0) return;
     const p = this.player;
     p.state = 'jail';
     p.root.visible = false;
     this.sound.play('lock');
-    this.shakeT = 0.5;
-    this.lives--;
     this.stats.jailed++;
+    this.loseLife();
     this.fx.bigDust(SOLITARY.x, SOLITARY.y, 10);
     if (this.lives <= 0) { this.overT = 1.8; this.jailT = 99; return; }
     this.jailT = TUNING.jailTime;
