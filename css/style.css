@@ -165,10 +165,22 @@ button.round {
 .panel .big { font-size: calc(var(--u) * 7); color: #2a1606; }
 .panel #best { font-size: calc(var(--u) * 2); color: #b8401a; margin-bottom: calc(var(--u) * 1); }
 .panel p { font-family: Arial, sans-serif; font-size: calc(var(--u) * 1.6); line-height: 1.6; margin-bottom: calc(var(--u) * 1.5); }
-.stagePanel h2 { font-size: calc(var(--u) * 4.4); }
-.stageNext { display: flex; align-items: center; gap: calc(var(--u) * 1.5); margin: 0 auto calc(var(--u) * 1.8); max-width: calc(var(--u) * 46); text-align: left;
+.stagePanel { padding: calc(var(--u) * 1.4) calc(var(--u) * 3.4) calc(var(--u) * 1.8); max-width: calc(var(--u) * 62); }
+.stageLabel { display: inline-block; font-size: calc(var(--u) * 1.8); letter-spacing: .12em; color: #fff; background: #2a1606; border-radius: calc(var(--u) * .6);
+  padding: calc(var(--u) * .1) calc(var(--u) * 1.2); transform: rotate(-2deg); margin-bottom: calc(var(--u) * .4); }
+.stageHero { display: flex; align-items: center; justify-content: center; gap: calc(var(--u) * 1.6); }
+.stageHero img { width: calc(var(--u) * 9); flex: none; filter: drop-shadow(3px 3px 0 rgba(0,0,0,.35)); animation: heroBob .6s ease-in-out infinite alternate; transform-origin: 50% 100%; }
+@keyframes heroBob { to { transform: scale(1.06, .94); } }
+.stageHero > div { text-align: left; }
+.stagePanel h2 { font-size: calc(var(--u) * 4.6); line-height: 1.05; color: #ffcc22; }
+.stagePanel #stageText { font-size: calc(var(--u) * 1.5); line-height: 1.35; margin: calc(var(--u) * .5) 0 0; }
+.stageStats { display: flex; flex-wrap: wrap; justify-content: center; gap: calc(var(--u) * .7); margin: calc(var(--u) * 1.1) 0; }
+.stageStats span { font-size: calc(var(--u) * 1.8); background: #fff; border: calc(var(--u) * .2) solid #000; border-radius: calc(var(--u) * 2); padding: calc(var(--u) * .15) calc(var(--u) * 1.1); box-shadow: 0 calc(var(--u) * .25) 0 #000; }
+.stageStats b { color: #e0400a; }
+.stageNext { display: flex; align-items: center; gap: calc(var(--u) * 1.5); margin: 0 auto calc(var(--u) * 1.4); max-width: calc(var(--u) * 46); text-align: left;
   background: #ffe9a8; border: calc(var(--u) * .25) solid #000; border-radius: calc(var(--u) * 1); padding: calc(var(--u) * .8) calc(var(--u) * 1.4); }
-.stageNext img { width: calc(var(--u) * 9); flex: none; filter: drop-shadow(2px 2px 0 rgba(0,0,0,.35)); }
+.stageNext img { width: calc(var(--u) * 9); max-height: calc(var(--u) * 6.5); object-fit: contain; flex: none; filter: drop-shadow(2px 2px 0 rgba(0,0,0,.35)); }
+.stageNext img.thumb { object-fit: cover; border: calc(var(--u) * .2) solid #000; border-radius: calc(var(--u) * .6); filter: none; }
 .stageNext b { font-size: calc(var(--u) * 2.6); color: #e0400a; text-shadow: var(--outline); letter-spacing: .05em; }
 .stageNext span { font-family: Arial, sans-serif; font-size: calc(var(--u) * 1.5); line-height: 1.4; color: #2a1606; letter-spacing: normal; }
 .panel .row { display: flex; gap: calc(var(--u) * 2); justify-content: center; align-items: center; }
@@ -266,9 +278,11 @@ kbd { display: inline-block; min-width: 1.6em; text-align: center; font-family: 
 #mv.fading { opacity: 0; }
 #mv video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity .4s; pointer-events: none; }
 #mv video.on { opacity: 1; }
-#mvSkip { position: absolute; right: calc(var(--u) * 2.5); bottom: calc(var(--u) * 2.5); font-size: calc(var(--u) * 2.4);
+#mvSkip { position: absolute; right: calc(var(--u) * 1.6); top: calc(var(--u) * 1.4); font-size: calc(var(--u) * 1.9);
   padding: calc(var(--u) * .3) calc(var(--u) * 1.4); opacity: 0; pointer-events: none; transition: opacity .4s; }
 #splash.mvOn #mvSkip { opacity: .85; pointer-events: auto; }
+/* podczas teledysku przycisk MUZYKA idzie do lewego górnego rogu (na dole jest tekst piosenki) */
+#splash.mvOn #musicBtn { bottom: auto; top: calc(var(--u) * 1.4); left: calc(var(--u) * 1.6); font-size: calc(var(--u) * 1.9); opacity: .85; }
 #splash.mvOn .splashBottom, #splash.mvOn #howtoBtn, #splash.mvOn #age18, #splash.mvOn #karaoke { opacity: 0; pointer-events: none; }
 #splash .splashBottom, #splash #howtoBtn, #age18 { transition: opacity .4s; }
 

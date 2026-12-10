@@ -39,10 +39,11 @@ Pełny opis sterowania i zasad jest też w grze: przycisk **INSTRUKCJA** w prawy
 ## Etapy
 
 - **Etap 1** – pierwsze podwórko (`bg_farm.png`). Kończy się, gdy obsłużysz **3 kury**. Lisa jeszcze nie ma. Postęp widać w HUD („ETAP 1 · 🐔 2/3”).
-- Po osiągnięciu celu pojawia się plansza **ETAP 1 UKOŃCZONY!** z zapowiedzią kolejnego etapu i przyciskiem **DALEJ** (albo SPACJA / Enter). Punkty, serduszka i statystyki przechodzą dalej.
-- **Etap 2** – nowe podwórko ze stodołą, studnią i wozem (`bg_farm2.jpg`). Pojawia się **lis**, a gospodarz od razu jest **czujniejszy**: widzi dalej i szerzej, przychodzi częściej, zostaje dłużej i trudniej go zgubić w pościgu. Karcer stoi obok stodoły. Kury wychodzą z bocznych drzwi stodoły. Od tego etapu co 400 pkt zaczyna się nowa fala.
-- Etapy opisuje tablica `LEVELS` w `config.js`: tło, granica wybiegu, przeszkody, okluzory, kurnik, karcer, gniazda, trasa gospodarza, wejścia lisa, cel (`goalHens`), obecność lisa (`fox`) i czujność gospodarza (`vigilance`). Dopisanie kolejnego obiektu do tablicy dodaje następny etap.
-- Do testów: `index.html?etap=2` startuje od razu od etapu 2, a `?debug=1` rysuje granice wybiegu, kolizje i okluzory.
+- Po osiągnięciu celu pojawia się plansza końca etapu: mały napis „ETAP N UKOŃCZONY”, duży hasłowy tytuł z krótkim tekstem (`clear` etapu w `LEVELS`), statystyki i zapowiedź kolejnego etapu z obrazkiem (`preview`) oraz przycisk **DALEJ** (albo SPACJA / Enter). Punkty, serduszka i statystyki przechodzą dalej. Tytuły: etap 1 „PODWÓRKO ZALICZONE!”, etap 2 „LIS PRZEGONIONY!”, etap 3 „KRÓL OBEJŚCIA!”.
+- **Etap 2** – to samo podwórko co etap 1. Pojawia się **lis** (pierwsza wizyta po ok. 22 s), a gospodarz od razu jest **czujniejszy**: widzi dalej i szerzej, przychodzi częściej, zostaje dłużej i trudniej go zgubić w pościgu. Cel: **7 kur** – tyle zwykle zajmuje ok. 1,5–2 minuty, więc lis zdąży zakraść się mniej więcej dwa razy.
+- **Etap 3** – nowe podwórko ze stodołą, studnią i wozem (`bg_farm2.jpg`). Lis przychodzi częściej (`foxEveryK` 0,85), gospodarz jeszcze czujniejszy. Karcer stoi obok stodoły, a jego podstawa sięga tylnej granicy wybiegu, żeby nie dało się wejść za niego. Kury wychodzą z bocznych drzwi stodoły. Cel: **10 kur**. To na razie ostatni etap: po nim plansza „CIĄG DALSZY NASTĄPI” i przycisk **GRAJ DALEJ** – gra toczy się dalej bez końca, co 400 pkt nowa fala.
+- Etapy opisuje tablica `LEVELS` w `config.js`. Układ planszy (stałe `FARM1`, `FARM2`: tło, granica wybiegu, przeszkody, okluzory, kurnik, karcer, gniazda, trasa gospodarza, wejścia lisa) może być wspólny dla kilku etapów; etap dodaje cel (`goalHens`), obecność i tempo lisa (`fox`, `foxFirst`, `foxEveryK`), czujność gospodarza (`vigilance`), napis końca (`clear`) i obrazek zapowiedzi (`preview`). Dopisanie kolejnego obiektu do tablicy dodaje następny etap.
+- Do testów: `index.html?etap=2` (albo `?etap=3`) startuje od razu od danego etapu, a `?debug=1` rysuje granice wybiegu, kolizje i okluzory.
 
 ## Zasady
 
@@ -56,7 +57,7 @@ Pełny opis sterowania i zasad jest też w grze: przycisk **INSTRUKCJA** w prawy
 8. Uciekaj i kluczyj. Stóg siana, taczka i karcer zasłaniają widok. Po ok. 7,5 s albo po ok. 2,8 s bez kontaktu wzrokowego gospodarz odpuszcza.
 9. Złapany kogut ląduje w **karcerze**. Klikaj, żeby szybciej się wyrwać.
 10. **Życia = 3 serduszka** u góry ekranu. Serduszko pęka na pół, gdy kogut trafi do karceru albo lis ucieknie z kurą za płot (dopóki lis jest na podwórku, kurę można jeszcze uratować). Pęknięciu towarzyszy trzask (`_crack` w `SoundManager`), lekkie drżenie ekranu, wibracja telefonu i animacja rozłupania. Po 3 pęknięciach gra się kończy.
-11. Na etapie 2 co 400 punktów zaczyna się nowa **fala**: dodatkowe gniazdo, więcej kur, częstsze wizyty, szybszy i bardziej czujny gospodarz.
+11. Po ukończeniu ostatniego etapu co 400 punktów zaczyna się nowa **fala**: dodatkowe gniazdo, więcej kur, częstsze wizyty, szybszy i bardziej czujny gospodarz.
 12. Kura, która za długo czeka na gnieździe, obraża się i wraca do kurnika (♥ zaczyna migać na pomarańczowo).
 
 ## Struktura projektu
@@ -92,7 +93,7 @@ Wrzuć pliki PNG (z przezroczystym tłem) do `assets/` pod tymi nazwami:
 |---|---|
 | `splash.png` | ekran tytułowy (16:9) |
 | `bg_farm.png` | tło wybiegu etapu 1 (16:9, gra rysuje je w 1600×900) |
-| `bg_farm2.jpg` | tło wybiegu etapu 2 (podwórko ze stodołą) |
+| `bg_farm2.jpg` | tło wybiegu etapu 3 (podwórko ze stodołą) |
 | `rooster.png` | czarny kogut |
 | `hen_nest.png` | kura na gnieździe |
 | `hen.png` | *(opcjonalnie)* kura w ruchu. Bez tego pliku gra wycina górę z `hen_nest.png` |

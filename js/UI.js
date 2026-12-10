@@ -270,6 +270,7 @@ export class UI {
   setLoading(p) { this.el.loadBar.style.width = Math.round(p * 100) + '%'; }
 
   ready(assets) {
+    this.assets = assets;
     this.el.loading.classList.add('hidden');
     this.el.play.classList.remove('hidden');
     this.el.howtoBtn.classList.remove('hidden');
@@ -323,7 +324,7 @@ export class UI {
     this.el.hens.textContent = g.stats.hens;
     this.el.chicks.textContent = g.stats.chicks;
     // etap z celem: postęp (np. "ETAP 1 · 🐔 2/3"); etap bez końca: fale
-    const goal = g.level.goalHens;
+    const goal = g.goal;
     this.el.wave.textContent = goal ? `${g.level.name} · 🐔 ${Math.min(goal, g.stageHens)}/${goal}` : `${g.level.name} · FALA ${g.wave}`;
     if (this._lives !== g.lives) {
       // pełna przebudowa tylko na starcie gry; utratę życia animuje breakHeart()
@@ -384,11 +385,23 @@ export class UI {
   }
 
   // plansza "ETAP UKOŃCZONY" z zapowiedzią następnego etapu
+  // plansza końca etapu: duży napis z LEVELS[].clear, statystyki i zapowiedź następnego etapu
   stageClear(g, cur, next) {
-    this.$('#stageTitle').textContent = cur.name + ' UKOŃCZONY!';
-    this.$('#stageStats').innerHTML = `Punkty: <b>${g.score}</b> &nbsp; 🐔 kury: <b>${g.stats.hens}</b> &nbsp; 🐣 kurczaki: <b>${g.stats.chicks}</b>`;
-    this.$('#stageNextName').textContent = next.name;
-    this.$('#stageNextInfo').textContent = next.intro;
+    const c = cur.clear || { title: cur.name + ' UKOŃCZONY!', text: '' };
+    this.$('#stageLabel').textContent = cur.name + ' UKOŃCZONY';
+    this.$('#stageTitle').textContent = c.title;
+    this.$('#stageText').textContent = c.text;
+    const st = g.stats;
+    this.$('#stageStats').innerHTML = `<span>Punkty <b>${g.score}</b></span><span>🐔 kury <b>${st.hens}</b></span><span>🐣 kurczaki <b>${st.chicks}</b></span>`
+      + (cur.fox ? `<span>🦊 przegonione <b>${st.foxes || 0}</b></span>` : '');
+    const img = this.$('#stageNextImg');
+    const key = next ? next.preview || 'rooster' : 'rooster_crow';
+    const a = this.assets && this.assets.images[key];
+    if (a) img.src = a instanceof HTMLCanvasElement ? a.toDataURL() : a.src;
+    img.classList.toggle('thumb', key.startsWith('bg'));
+    this.$('#stageNextName').textContent = next ? next.name : 'CIĄG DALSZY NASTĄPI';
+    this.$('#stageNextInfo').textContent = next ? next.intro : 'Kolejne etapy już wkrótce! Na razie możesz grać dalej bez końca – fale coraz trudniejsze.';
+    this.$('#nextStageBtn').textContent = next ? 'DALEJ ▶' : 'GRAJ DALEJ ▶';
     this.screen('stage');
   }
 
@@ -397,7 +410,7 @@ export class UI {
     this.el.overStats.innerHTML =
       `🐔 Zapłodnione kury: <b>${g.stats.hens}</b><br>🐣 Wyklute kurczaki: <b>${g.stats.chicks}</b><br>` +
       `🦊 Przegonione lisy: <b>${g.stats.foxes || 0}</b> &nbsp; porwane kury: <b>${g.stats.lost || 0}</b><br>` +
-      `🔒 Odsiadki w karcerze: <b>${g.stats.jailed}</b><br>🏁 ${g.levelName}${g.levelIdx > 0 ? ' · fala ' + g.wave : ''}`;
+      `🔒 Odsiadki w karcerze: <b>${g.stats.jailed}</b><br>🏁 ${g.levelName}${g.endless ? ' · fala ' + g.wave : ''}`;
     this.el.best.textContent = isRecord ? '🏆 NOWY REKORD!' : 'Rekord: ' + best;
     this.screen('over');
   }

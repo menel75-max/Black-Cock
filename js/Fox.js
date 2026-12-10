@@ -16,7 +16,7 @@ export class Fox extends Entity {
     this.mode = 'walk';
     this.state = 'away';      // away | enter | jumpIn | stalk | pounce | grab | escape | jumpOut | exit
     this.timer = 0;
-    this.awayFor = TUNING.foxFirst;
+    this.awayFor = LEVEL.foxFirst ?? TUNING.foxFirst;
     this.root.visible = false;
     this.target = null;       // kura, na którą poluje
     this.prey = null;         // kura w pysku
@@ -270,7 +270,7 @@ export class Fox extends Entity {
     }
     this.preySprite.visible = false;
     this.state = 'away'; this.timer = 0;
-    this.awayFor = rand(TUNING.foxEvery[0], TUNING.foxEvery[1]) * Math.pow(0.95, g.wave - 1);
+    this.awayFor = rand(TUNING.foxEvery[0], TUNING.foxEvery[1]) * (LEVEL.foxEveryK ?? 1) * Math.pow(0.95, g.wave - 1);
     this.root.visible = false;
     this.target = null; this.scared = false; this.gate = null;
   }

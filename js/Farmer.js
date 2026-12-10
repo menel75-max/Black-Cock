@@ -193,7 +193,14 @@ export class Farmer extends Entity {
       }
       case 'carry': {
         const door = { x: SOLITARY.x - 30, y: SOLITARY.collider.y1 + 22 };
-        const arrived = this.steerTo(door.x, door.y, this.walkSpeed * 2.3, dt, 10);
+        const c = SOLITARY.collider;
+        // za karcerem najpierw obejście bokiem, potem do drzwi
+        let tx = door.x, ty = door.y;
+        if (this.y < c.y1 && this.x > c.x0 - 30 && this.x < c.x1 + 30) {
+          const left = this.x - c.x0 < c.x1 - this.x;
+          tx = left ? c.x0 - 45 : c.x1 + 45; ty = c.y1 + 10;
+        }
+        const arrived = this.steerTo(tx, ty, this.walkSpeed * 2.3, dt, 10) && tx === door.x;
         if ((this.stuck || 0) > 2) { this.x = door.x; this.y = door.y; }
         this.turnLook(dt, 6);
         if (arrived || (this.stuck || 0) > 2) {

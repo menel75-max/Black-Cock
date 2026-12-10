@@ -92,6 +92,11 @@ export class Entity {
       this.detourT = 0.5 + Math.random() * 0.4;
     }
     this.stuck = moved < step * 0.3 ? (this.stuck || 0) + dt : 0;
+    // brak postępu w stronę celu (np. krążenie wzdłuż przeszkody bez wyjścia) też liczy się jako utknięcie
+    const tk = Math.round(tx / 40) + ',' + Math.round(ty / 40);
+    if (this._progKey !== tk) { this._progKey = tk; this._progBest = d; this._progT = 0; }
+    else if (d < this._progBest - 25) { this._progBest = d; this._progT = 0; }
+    else if ((this._progT += dt) > 3) this.stuck = Math.max(this.stuck, 3);
     this.vx = ax * speed; this.vy = ay * speed;
     return false;
   }

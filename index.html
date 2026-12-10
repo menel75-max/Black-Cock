@@ -114,7 +114,8 @@
               <h3>ETAPY</h3>
               <ul class="points">
                 <li><b>Etap 1</b> – obsłuż <b>3 kury</b>, a przejdziesz dalej. Lisa jeszcze nie ma.</li>
-                <li><b>Etap 2</b> – nowe podwórko ze stodołą: pojawia się <b>lis</b>, a gospodarz od razu jest czujniejszy. Co <b>400</b> pkt nowa fala.</li>
+                <li><b>Etap 2</b> – to samo podwórko, ale pojawia się <b>lis</b>, a gospodarz jest czujniejszy. Obsłuż <b>7 kur</b>.</li>
+                <li><b>Etap 3</b> – nowe podwórko ze stodołą, lis częściej, gospodarz jeszcze czujniejszy. Obsłuż <b>10 kur</b>. Potem gra bez końca: co <b>400</b> pkt nowa fala.</li>
               </ul>
               <button class="nextTab tabBtn" data-tab="rules">ZASADY GRY ▶</button>
             </section>
@@ -147,10 +148,17 @@
       <!-- Koniec etapu -->
       <div id="stageclear" class="screen dim hidden">
         <div class="panel stagePanel">
-          <h2 id="stageTitle">ETAP 1 UKOŃCZONY!</h2>
-          <p id="stageStats"></p>
+          <div id="stageLabel" class="stageLabel">ETAP 1 UKOŃCZONY</div>
+          <div class="stageHero">
+            <img data-asset="rooster_crow" alt="">
+            <div>
+              <h2 id="stageTitle">PODWÓRKO ZALICZONE!</h2>
+              <p id="stageText"></p>
+            </div>
+          </div>
+          <div id="stageStats" class="stageStats"></div>
           <div class="stageNext">
-            <img data-asset="fox_sneak" alt="">
+            <img id="stageNextImg" alt="">
             <div><b id="stageNextName">ETAP 2</b><br><span id="stageNextInfo"></span></div>
           </div>
           <button id="nextStageBtn" class="comicBtn">DALEJ ▶</button>

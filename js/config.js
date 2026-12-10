@@ -235,11 +235,9 @@ export function depthScale(y) {
 //    fox        – czy pojawia się lis
 //    vigilance  – czujność gospodarza (mnożniki względem TUNING)
 // =====================================================================
-export const LEVELS = [
-  {
-    name: 'ETAP 1', bg: 'bg', goalHens: 3, fox: false,
-    intro: 'Obsłuż 3 kury na gniazdach!',
-    vigilance: { view: 1, angle: 0, every: 1, stay: 1, chase: 0, lose: 0 },
+// Układy plansz (tło, wybieg, przeszkody, gniazda, wejścia) – kilka etapów może dzielić jedną planszę.
+const FARM1 = {
+    bg: 'bg',
     walk: [
       [95, 478], [300, 462], [480, 452], [720, 438], [1000, 452],
       [1012, 494], [1375, 500], [1385, 522], [1560, 525],
@@ -295,13 +293,10 @@ export const LEVELS = [
       { out: { x: 1730, y: 585 }, edge: { x: 1600, y: 585 }, in: { x: 1500, y: 590 } },
       { out: { x: 930, y: 300 },  edge: { x: 930, y: 395 },  in: { x: 930, y: 485 }, back: true },
     ],
-  },
-  {
-    name: 'ETAP 2', bg: 'bg2', goalHens: 0, fox: true,
-    intro: 'Uwaga na lisa! Gospodarz jest czujniejszy.',
-    // gospodarz od razu czujniejszy: dalej i szerzej widzi, częściej przychodzi,
-    // dłużej zostaje, dłużej goni i trudniej go zgubić
-    vigilance: { view: 1.15, angle: 10, every: 0.75, stay: 1.2, chase: 1.5, lose: 0.8 },
+};
+
+const FARM2 = {
+    bg: 'bg2',
     walk: [
       [300, 565], [342, 505], [352, 470], [470, 460], [560, 455], [720, 455],
       [840, 462], [1000, 470], [1360, 472], [1388, 502], [1430, 506], [1432, 592],
@@ -333,7 +328,9 @@ export const LEVELS = [
     ],
     // kury wychodzą z bocznych drzwi stodoły (budynek jest na tle, bez osobnego sprite'u)
     coop: { x: null, y: null, door: { x: 882, y: 478 } },
-    solitary: { x: 1300, y: 606, collider: { x0: 1208, y0: 566, x1: 1396, y1: 616 } },
+    // collider karceru sięga tylnej granicy wybiegu i ogrodzenia przy budzie – za karcerem nie ma przejścia
+    // (wcześniej kogut i gospodarz chowali się tam za obrazkiem, a gospodarz z kogutem nie umiał wrócić do drzwi)
+    solitary: { x: 1300, y: 606, collider: { x0: 1208, y0: 470, x1: 1434, y1: 616 } },
     nestSpots: [
       { x: 352, y: 536, label: 'przy studni' },
       { x: 790, y: 540, label: 'za beczkami' },
@@ -365,6 +362,35 @@ export const LEVELS = [
       { out: { x: 520, y: 330 },  edge: { x: 520, y: 440 },  in: { x: 520, y: 505 }, back: true },
       { out: { x: 1560, y: 360 }, edge: { x: 1560, y: 455 }, in: { x: 1520, y: 615 }, back: true },
     ],
+};
+
+// Etapy. goalHens = ile kur obsłużyć, żeby ukończyć etap; clear = napis na planszy końca etapu;
+// preview = obrazek zapowiedzi na planszy przed tym etapem; foxFirst / foxEveryK = tempo wizyt lisa.
+export const LEVELS = [
+  {
+    ...FARM1,
+    name: 'ETAP 1', goalHens: 3, fox: false,
+    intro: 'Obsłuż 3 kury na gniazdach!',
+    vigilance: { view: 1, angle: 0, every: 1, stay: 1, chase: 0, lose: 0 },
+    clear: { title: 'PODWÓRKO ZALICZONE!', text: 'Trzy kury obsłużone, a gospodarz niczego nie zauważył… prawie.' },
+  },
+  {
+    ...FARM1,
+    name: 'ETAP 2', goalHens: 7, fox: true, foxFirst: 22, foxEveryK: 1,
+    intro: 'Uwaga na lisa! Gospodarz czujniejszy. Obsłuż 7 kur.',
+    // gospodarz od razu czujniejszy: dalej i szerzej widzi, częściej przychodzi,
+    // dłużej zostaje, dłużej goni i trudniej go zgubić
+    vigilance: { view: 1.15, angle: 10, every: 0.75, stay: 1.2, chase: 1.5, lose: 0.8 },
+    preview: 'fox_sneak',
+    clear: { title: 'LIS PRZEGONIONY!', text: 'Kurnik pełny, a rudy odszedł z pustym pyskiem.' },
+  },
+  {
+    ...FARM2,
+    name: 'ETAP 3', goalHens: 10, fox: true, foxFirst: 18, foxEveryK: 0.85,
+    intro: 'Nowe podwórko! Lis częściej, gospodarz jeszcze czujniejszy. Obsłuż 10 kur.',
+    vigilance: { view: 1.25, angle: 15, every: 0.65, stay: 1.3, chase: 2.5, lose: 1.2 },
+    preview: 'bg2',
+    clear: { title: 'KRÓL OBEJŚCIA!', text: 'Dziesięć kur obsłużonych na nowym podwórku. Ciąg dalszy nastąpi…' },
   },
 ];
 

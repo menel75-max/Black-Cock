@@ -140,6 +140,8 @@ export class Game {
   // ------------------------------------------------------------ etapy
   get level() { return LEVEL; }
   get levelName() { return LEVEL.name; }
+  // cel etapu w kurach (0 = gra bez końca z falami – po ukończeniu ostatniego etapu)
+  get goal() { return this.endless ? 0 : LEVEL.goalHens; }
 
   setLevel(i) {
     this.levelIdx = i;
@@ -149,6 +151,7 @@ export class Game {
     this.stageHens = 0;
     this.stageScore0 = this.score || 0;
     this.clearT = 0;
+    this.endless = false;
   }
 
   // gniazda i postacie na świeżej planszy etapu
@@ -162,13 +165,12 @@ export class Game {
     this.farmer = new Farmer(this);
     this.fox = new Fox(this);
     this.state = 'play';
-    this.ui.toast(LEVEL.name + ': ' + LEVEL.intro, 'info');
+    this.ui.toast(this.endless ? LEVEL.name + ': gra bez końca – fale coraz trudniejsze!' : LEVEL.name + ': ' + LEVEL.intro, 'info');
   }
 
   // cel etapu osiągnięty: plansza podsumowania (kolejny etap) po krótkiej chwili
   stageClear() {
-    const next = LEVELS[this.levelIdx + 1];
-    if (!next) return;
+    const next = LEVELS[this.levelIdx + 1] || null; // null = ostatni etap (na razie)
     this.state = 'stage';
     this.vibrate(0);
     this.root.classList.remove('chase');
@@ -184,7 +186,8 @@ export class Game {
     this.sound.unlock();
     this.sound.play('click');
     this.clearEntities();
-    this.setLevel(this.levelIdx + 1);
+    if (LEVELS[this.levelIdx + 1]) this.setLevel(this.levelIdx + 1);
+    else { this.setLevel(this.levelIdx); this.endless = true; } // ostatni etap: dalej bez końca, z falami
     this.wave = 1;
     this.spawnStage();
     this.sound.startAmbient();
@@ -299,7 +302,7 @@ export class Game {
     if (this.clearT > 0) { this.clearT -= dt; if (this.clearT <= 0) { this.stageClear(); return; } }
 
     // --- fale (tylko na etapie bez celu – liczone od punktów zdobytych na tym etapie)
-    const w = LEVEL.goalHens ? 1 : 1 + Math.floor((this.score - this.stageScore0) / TUNING.waveEvery);
+    const w = this.goal ? 1 : 1 + Math.floor((this.score - this.stageScore0) / TUNING.waveEvery);
     if (w > this.wave) {
       this.wave = w;
       this.ui.toast('FALA ' + w + '! Gospodarz czujniejszy…', 'info');
@@ -394,7 +397,7 @@ export class Game {
     this.stats.hens++;
     this.stageHens++;
     // cel etapu (np. 3 kury na etapie 1) – po chwili plansza "ETAP UKOŃCZONY"
-    if (LEVEL.goalHens && this.stageHens >= LEVEL.goalHens && !this.clearT && LEVELS[this.levelIdx + 1]) {
+    if (this.goal && this.stageHens >= this.goal && !this.clearT) {
       this.clearT = 1.8;
       p.invuln = 99;
       this.ui.toast('Cel etapu osiągnięty!', 'ok');
