@@ -193,5 +193,15 @@ export async function loadAssets(onProgress) {
   if (!out.textures.hen) {
     out.textures.hen = PIXI.Texture.from(makeHenWalk(out.images.hen_nest));
   }
+  // zestawy klatek: { tryb: [{tex, h}] } z fallbackiem na teksturę bazową
+  out.frameSet = (def, baseKey, height) => {
+    const sets = {};
+    for (const [mode, d] of Object.entries(def)) {
+      const list = d.frames.map((k) => out.textures[k]).filter(Boolean);
+      if (!list.length) list.push(out.textures[baseKey]);
+      sets[mode] = list.map((tex) => ({ tex, h: height * (d.h || 1) }));
+    }
+    return sets;
+  };
   return out;
 }

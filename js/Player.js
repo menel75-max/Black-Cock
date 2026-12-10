@@ -1,12 +1,13 @@
 // Czarny kogut – sterowany przez gracza.
 import { Entity } from './Entity.js';
-import { SIZES, TUNING, PLAYER_START, depthScale } from './config.js';
+import { SIZES, TUNING, PLAYER_START, ANIM, depthScale } from './config.js';
 
 export class Player extends Entity {
   constructor(game) {
     super(game, game.assets.textures.rooster, SIZES.rooster, {
       radius: 20, hopAmp: 12, hopFreq: 2.6, tiltAmp: 0.16, squash: 0.16, shadowW: 0.42,
     });
+    this.useFrames(game.assets.frameSet(ANIM.rooster, 'rooster', SIZES.rooster));
     this.x = PLAYER_START.x; this.y = PLAYER_START.y;
     this.state = 'free';      // free | action | caught | jail
     this.target = null;       // kura w trakcie akcji
@@ -16,6 +17,11 @@ export class Player extends Entity {
     this.onStep = () => {
       if (this.speed > 60) this.game.fx.dust(this.x - this.facing * 10, this.y, 1, this.facing);
     };
+  }
+
+  frameKey() {
+    if (this.state === 'action' || this.state === 'caught') return 'panic';
+    return this.dir;
   }
 
   update(dt, input) {

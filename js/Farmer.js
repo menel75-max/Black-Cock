@@ -1,6 +1,6 @@
 // Gospodarz: obchód wybiegu, sypanie ziarna, stożek wzroku, pościg, karcer.
 import { Entity } from './Entity.js';
-import { SIZES, TUNING, FARMER_GATE, FARMER_WAYPOINTS, SOLITARY, depthScale } from './config.js';
+import { SIZES, TUNING, FARMER_GATE, FARMER_WAYPOINTS, SOLITARY, ANIM, depthScale } from './config.js';
 
 const PIXI = window.PIXI;
 const DEG = Math.PI / 180;
@@ -27,6 +27,7 @@ export class Farmer extends Entity {
     super(game, game.assets.textures.farmer, SIZES.farmer, {
       radius: 22, hopAmp: 6, hopFreq: 1.8, tiltAmp: 0.07, squash: 0.08, shadowW: 0.4,
     });
+    this.useFrames(game.assets.frameSet(ANIM.farmer, 'farmer', SIZES.farmer));
     this.state = 'away';
     this.timer = 0;
     this.awayFor = 12;         // pierwsze wejście po kilkunastu sekundach
@@ -51,6 +52,15 @@ export class Farmer extends Entity {
       this.game.sound.play('step', { vol: chasing ? 0.55 : 0.18, minGap: 0.1 });
       if (chasing) this.game.fx.dust(this.x - this.facing * 12, this.y, 2, this.facing);
     };
+  }
+
+  frameKey() {
+    switch (this.state) {
+      case 'chase': return 'run';
+      case 'lock': return 'grab';
+      case 'feed': case 'calm': return 'idle';
+      default: return this.speed > 5 ? this.dir : 'idle';
+    }
   }
 
   get viewDist() { return TUNING.farmerViewDist + (this.game.wave - 1) * 12; }

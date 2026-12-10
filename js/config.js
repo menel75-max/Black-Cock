@@ -21,10 +21,39 @@ export const ASSETS = {
   rooster:  'assets/rooster.png',
   hen_nest: 'assets/hen_nest.png',
   hen:      'assets/hen.png',        // OPCJONALNY: kura w ruchu. Brak = wycinek z hen_nest.png
+  // --- klatki animacji (OPCJONALNE – brakujące zastępuje rooster.png / farmer.png)
+  rooster_side:  'assets/rooster_side.png',   // bok, patrzy w prawo
+  rooster_front: 'assets/rooster_front.png',  // przód (ruch w dół ekranu)
+  rooster_back:  'assets/rooster_back.png',   // tył (ruch w górę ekranu)
+  farmer_side1:  'assets/farmer_side1.png',   // chód bokiem, klatka 1 (patrzy w prawo)
+  farmer_side2:  'assets/farmer_side2.png',   // chód bokiem, klatka 2
+  farmer_front:  'assets/farmer_front.png',   // chód przodem / stanie
+  farmer_run:    'assets/farmer_run.png',     // bieg w pościgu
   chick:    'assets/chick.png',
   farmer:   'assets/farmer.png',
   coop:     'assets/coop.png',
   solitary: 'assets/solitary.png',
+};
+
+// Zestawy klatek: dla każdego trybu/kierunku lista plików (klucze z ASSETS).
+// Kilka plików = cykl kroków (zmiana klatki przy każdym kroku). Pierwszy istniejący
+// zestaw z listy "fallback" jest używany, gdy danego kierunku brakuje.
+// h = wysokość sprite'a w świecie (mnożnik SIZES danej postaci).
+export const ANIM = {
+  rooster: {
+    side:  { frames: ['rooster_side'],  h: 1.0 },
+    front: { frames: ['rooster_front'], h: 1.0 },
+    back:  { frames: ['rooster_back'],  h: 1.0 },
+    panic: { frames: ['rooster'],       h: 1.0 },   // akcja, złapany
+  },
+  farmer: {
+    side:  { frames: ['farmer_side1', 'farmer_side2'], h: 1.0 },
+    front: { frames: ['farmer_front'], h: 1.0 },
+    back:  { frames: ['farmer_side1', 'farmer_side2'], h: 1.0 }, // brak widoku z tyłu – bokiem
+    idle:  { frames: ['farmer_front'], h: 1.0 },
+    run:   { frames: ['farmer_run'],   h: 1.0 },
+    grab:  { frames: ['farmer'],       h: 1.0 },    // zamykanie w karcerze
+  },
 };
 
 // Wycinek z hen_nest.png używany jako "chodząca kura" (ułamki szerokości/wysokości),

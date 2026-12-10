@@ -76,9 +76,15 @@ Wrzuć pliki PNG (z przezroczystym tłem) do `assets/` pod tymi nazwami:
 | `hen_nest.png` | kura na gnieździe |
 | `hen.png` | *(opcjonalnie)* kura w ruchu. Bez tego pliku gra wycina górę z `hen_nest.png` |
 | `chick.png` | kurczak |
+| `rooster_side.png` / `rooster_front.png` / `rooster_back.png` | *(opcjonalnie)* kogut bokiem (w prawo), przodem (ruch w dół), tyłem (ruch w górę) |
+| `farmer_side1.png` + `farmer_side2.png` | *(opcjonalnie)* gospodarz idący bokiem, dwie klatki kroku na zmianę |
+| `farmer_front.png` | *(opcjonalnie)* gospodarz idący przodem / stojący |
+| `farmer_run.png` | *(opcjonalnie)* gospodarz w pościgu |
 | `farmer.png` | gospodarz |
 | `coop.png` | kurnik |
 | `solitary.png` | karcer |
+
+**Klatki animacji:** gra wybiera klatkę według kierunku ruchu (bok, przód, tył) i trybu (pościg, karmienie, zamykanie w karcerze). Kilka plików w jednym zestawie zmienia się co krok. Mapowanie jest w `ANIM` w `config.js`. Szalony `rooster.png` (rozłożone skrzydła) zostaje na akcję i chwilę złapania, a `farmer.png` (wyciągnięta ręka) na zamykanie w karcerze. Brak pliku klatki = użycie `rooster.png` / `farmer.png`.
 
 Rozmiar plików nie ma znaczenia. Gra skaluje je do wysokości z `SIZES` w `config.js`. Grafiki postaci powinny „patrzeć” w prawo; odbicie lustrzane robi silnik. Brakujący plik zastępuje automatycznie wygenerowany placeholder.
 

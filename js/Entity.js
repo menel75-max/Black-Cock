@@ -101,7 +101,8 @@ export class Entity {
     this.time += dt;
     const sp = opts.speed ?? this.speed;
     const moving = sp > 5;
-    if (Math.abs(this.vx) > 4) this.facing = this.vx > 0 ? 1 : -1;
+    if (this.frameSets) this._updateFrames(sp);
+    if (Math.abs(this.vx) > 4 && this.dir !== 'front' && this.dir !== 'back') this.facing = this.vx > 0 ? 1 : -1;
     if (opts.face) this.facing = opts.face;
 
     // płynne odwracanie (krótkie "ściśnięcie" przy obrocie)
@@ -118,7 +119,7 @@ export class Entity {
       sy = 1 - this.squash * g * g + this.squash * 0.5 * s;
       sx = 1 + this.squash * g * g * 0.9 - this.squash * 0.3 * s;
       rot = Math.sin(this.phase) * this.tiltAmp + this.facing * Math.min(0.12, sp / 2000);
-      if (this.lastHopSin > 0.15 && s <= 0.15 && this.onStep) this.onStep();
+      if (this.lastHopSin > 0.15 && s <= 0.15) { this.frameIdx = (this.frameIdx || 0) + 1; if (this.onStep) this.onStep(); }
       this.lastHopSin = s;
     } else {
       // oddech
@@ -150,6 +151,30 @@ export class Entity {
 
     this.root.x = this.x; this.root.y = this.y;
     this.root.zIndex = this.y + (this.zSort || 0);
+  }
+
+  // ---- klatki animacji kierunkowej
+  useFrames(sets) { this.frameSets = sets; this.dir = 'side'; this.frameIdx = 0; this.frameMode = null; }
+
+  // kierunek z histerezą: side | front | back
+  _updateDir(sp) {
+    if (sp < 5) return;
+    const ax = Math.abs(this.vx), ay = Math.abs(this.vy);
+    if (this.dir === 'side') { if (ay > ax * 1.5) this.dir = this.vy > 0 ? 'front' : 'back'; }
+    else if (ax > ay * 1.1) this.dir = 'side';
+    else this.dir = this.vy > 0 ? 'front' : 'back';
+  }
+
+  // podklasa może nadpisać: zwraca nazwę trybu z frameSets
+  frameKey() { return this.dir; }
+
+  _updateFrames(sp) {
+    this._updateDir(sp);
+    const key = this.frameKey();
+    const list = this.frameSets[key] || this.frameSets.side;
+    if (key !== this.frameMode) { this.frameMode = key; this.frameIdx = 0; }
+    const f = list[(this.frameIdx || 0) % list.length];
+    if (this.sprite.texture !== f.tex || this.height !== f.h) this.setTexture(f.tex, f.h);
   }
 
   distTo(o) { return Math.hypot(o.x - this.x, o.y - this.y); }
