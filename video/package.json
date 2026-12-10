@@ -1,0 +1,17 @@
+{
+  "name": "black-cock-video",
+  "private": true,
+  "description": "Teledysk do piosenki z gry Black Cock (Remotion)",
+  "scripts": {
+    "studio": "remotion studio src/index.ts",
+    "render": "remotion render src/index.ts Teledysk out/black_cock_teledysk.mp4"
+  },
+  "dependencies": {
+    "@remotion/cli": "^4.0.549",
+    "@types/react": "^18.3.32",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "remotion": "^4.0.549",
+    "typescript": "^7.0.2"
+  }
+}

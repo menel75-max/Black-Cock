@@ -145,3 +145,7 @@ alarm: 'assets/sfx/alarm.mp3',
 ## Czcionka
 
 Napisy na przyciskach i w HUD używają komiksowego kroju **Bangers** (licencja SIL OFL 1.1, plik licencji: `assets/fonts/OFL-Bangers.txt`). Krój jest dołączony do gry, więc wygląda tak samo na każdym telefonie. Obrys napisów skaluje się z rozmiarem ekranu (`--outline` w `css/style.css`).
+
+## Teledysk
+
+Folder `video/` zawiera teledysk do piosenki z ekranu tytułowego zrobiony w Remotion (grafiki gry + tekst karaoke). Instrukcja renderowania: `video/README.md`.
