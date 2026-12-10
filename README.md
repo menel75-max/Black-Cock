@@ -154,6 +154,8 @@ Settings → Pages → Build and deployment → Source: **Deploy from a branch**
 Po 1–2 minutach gra jest pod adresem **https://menel75-max.github.io/Black-Cock/**. Każdy push na tę gałąź aktualizuje stronę.
 Plik `.nojekyll` wyłącza przetwarzanie Jekyll (pliki trafiają na stronę bez zmian).
 
+Podgląd linku (Messenger, WhatsApp, Facebook, X): tagi Open Graph w `<head>` pliku `index.html` – tytuł, opis i miniaturka `assets/og_image.jpg` (1200×630). Ikona karty i skrótu na ekranie telefonu: `assets/favicon.png`, `icon_192.png`, `apple_touch_icon.png`. Przy zmianie adresu strony trzeba poprawić pełne adresy w `og:url` i `og:image`.
+
 ## Teledysk
 
 Po kliknięciu **MUZYKA** na ekranie tytułowym (włączenie muzyki + pełny ekran i obrót do poziomu) odtwarza się teledysk: `assets/video/teledysk_1.mp4` i `teledysk_2.mp4` (wyciszone, podzielone na 2 pliki po ok. 25 MB). Dźwięk daje zwykła muzyka gry, a film jest do niej synchronizowany, więc tekst karaoke w filmie trzyma się śpiewu. Dopóki film się nie wczyta, widać ekran tytułowy z karaoke. Przycisk **POMIŃ** albo wyłączenie muzyki kończy film; na końcu utworu film płynnie przechodzi w ekran tytułowy. Ustawienia: `MUSIC_VIDEO` w `config.js`.
