@@ -62,7 +62,7 @@ export class UI {
     click(this.el.nextStage, () => { this.enterFullscreen(); game.nextStage(); });
     click(this.el.howtoBtn, () => { game.sound.unlock(); game.sound.play('click'); this.screen('howto'); });
     this._initKaraoke();
-    click(this.el.musicBtn, () => { game.sound.unlock(); this.showMusic(game.sound.toggleMusic()); });
+    click(this.el.musicBtn, () => { this.enterFullscreen(); game.sound.unlock(); this.showMusic(game.sound.toggleMusic()); }); // + pełny ekran i obrót do poziomu (telefon)
     click(this.el.howtoBack, () => { game.sound.play('click'); this.screen('menu'); });
     // zakładki instrukcji: STEROWANIE / ZASADY (każda mieści się na ekranie bez przewijania)
     this.el.howto.querySelectorAll('.tabBtn').forEach((b) => click(b, () => { game.sound.play('click'); this.howtoTab(b.dataset.tab); }));
