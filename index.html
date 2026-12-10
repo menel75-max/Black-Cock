@@ -79,7 +79,12 @@
         <div class="howtoPanel">
           <button id="howtoBack" class="backBtn" aria-label="Wróć">← WRÓĆ</button>
           <h2>INSTRUKCJA</h2>
+          <div class="howtoTabs" role="tablist">
+            <button class="tabBtn active" data-tab="keys" role="tab">STEROWANIE</button>
+            <button class="tabBtn" data-tab="rules" role="tab">ZASADY</button>
+          </div>
           <div class="howtoBody">
+            <div class="howtoPage" data-page="keys">
             <section>
               <h3>STEROWANIE</h3>
               <table class="keys">
@@ -90,6 +95,8 @@
                 <tr><td><b>Ucieczka z karceru</b></td><td>szybko wciskaj <kbd>SPACJA</kbd> albo ♥</td></tr>
                 <tr><td><b>Pauza</b></td><td><kbd>ESC</kbd> / <kbd>P</kbd> albo ⏸ &nbsp;•&nbsp; 🔊 dźwięk &nbsp;•&nbsp; ⛶ pełny ekran</td></tr>
               </table>
+            </section>
+            <section>
               <h3>PUNKTY</h3>
               <ul class="points">
                 <li><b>+100</b> za każdą obsłużoną kurę</li>
@@ -98,9 +105,10 @@
                 <li><b>+50</b> za przegonienie lisa</li>
                 <li>Co <b>400</b> pkt nowa fala: gospodarz czujniejszy, a na podwórku przybywa gniazd</li>
               </ul>
+              <button class="nextTab tabBtn" data-tab="rules">ZASADY GRY ▶</button>
             </section>
-            <section>
-              <h3>ZASADY</h3>
+            </div>
+            <div class="howtoPage hidden" data-page="rules">
               <ol class="rules">
                 <li><img data-asset="hen_brown_side" alt=""><span>Kury wychodzą z kurnika, idą do <b>pustych gniazd</b> rozstawionych po podwórku i siadają na nich. <b>♥</b> nad kurą znaczy, że czeka na koguta. Gdy serce miga na pomarańczowo, kura zaraz się obrazi i odejdzie.</span></li>
                 <li><img data-asset="rooster_side" alt=""><span>Podejdź do kury na gnieździe (pojawi się żółty pierścień) i wciśnij <b>♥</b>. Grzmotanie trwa ok. 2,5&nbsp;s – w tym czasie kogut stoi w miejscu.</span></li>
@@ -111,7 +119,7 @@
                 <li><img data-asset="fox_sneak" alt=""><span><b>Lis</b> zakrada się zza płotu, gdy gospodarza nie ma w obejściu, i porywa kury siedzące na gniazdach. Podbiegnij do niego i zapiej <b>KUKURYKU</b> – lis ucieknie, a porwana kura wróci do kurnika. Gdy wraca gospodarz, lis też zmyka.</span></li>
                 <li><span class="hIco">❤</span><span>Masz <b>3 serduszka</b> (u góry ekranu). Serduszko pęka, gdy kogut trafi do <b>karceru</b> albo gdy <b>lis ucieknie z kurą</b> za płot. Gdy pękną wszystkie trzy – koniec gry.</span></li>
               </ol>
-            </section>
+            </div>
           </div>
           <div class="howtoFoot"><button id="howtoPlay" class="comicBtn">GRAJ!</button></div>
         </div>

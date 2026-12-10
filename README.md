@@ -23,7 +23,7 @@ Przydatne parametry URL:
 
 ## Sterowanie
 
-Pełny opis sterowania i zasad jest też w grze: przycisk **INSTRUKCJA** w prawym dolnym rogu ekranu startowego (na dole planszy jest przycisk GRAJ).
+Pełny opis sterowania i zasad jest też w grze: przycisk **INSTRUKCJA** w prawym dolnym rogu ekranu startowego (dwie zakładki – STEROWANIE i ZASADY – każda mieści się na ekranie bez przewijania; na dole planszy jest przycisk GRAJ).
 
 | | Komputer | Dotyk |
 |---|---|---|

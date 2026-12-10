@@ -55,6 +55,8 @@ export class UI {
     click(this.el.howtoBtn, () => { game.sound.unlock(); game.sound.play('click'); this.screen('howto'); });
     click(this.el.musicBtn, () => { game.sound.unlock(); this.showMusic(game.sound.toggleMusic()); });
     click(this.el.howtoBack, () => { game.sound.play('click'); this.screen('menu'); });
+    // zakładki instrukcji: STEROWANIE / ZASADY (każda mieści się na ekranie bez przewijania)
+    this.el.howto.querySelectorAll('.tabBtn').forEach((b) => click(b, () => { game.sound.play('click'); this.howtoTab(b.dataset.tab); }));
     click(this.el.fsBtn, () => this.toggleFullscreen());
     tap(this.el.crow, () => { game.sound.unlock(); game.input.pressCrow(); this.el.crow.classList.add('pressed'); setTimeout(() => this.el.crow.classList.remove('pressed'), 120); });
     tap(this.el.jump, () => { game.sound.unlock(); game.input.pressJump(); this.el.jump.classList.add('pressed'); setTimeout(() => this.el.jump.classList.remove('pressed'), 120); });
@@ -139,7 +141,7 @@ export class UI {
   screen(name) {
     this.el.splash.classList.toggle('hidden', name !== 'menu');
     this.el.howto.classList.toggle('hidden', name !== 'howto');
-    if (name === 'howto') this.el.howto.querySelector('.howtoBody').scrollTop = 0;
+    if (name === 'howto') this.howtoTab('keys');
     this.el.over.classList.toggle('hidden', name !== 'over');
     this.el.pause.classList.toggle('hidden', name !== 'pause');
     const playing = name === 'play' || name === 'pause';
@@ -149,6 +151,13 @@ export class UI {
     this.el.crow.classList.toggle('hidden', !playing);
     this.el.jump.classList.toggle('hidden', !playing);
     if (name !== 'play') this.showJail(false);
+  }
+
+  howtoTab(tab) {
+    const h = this.el.howto;
+    h.querySelectorAll('.howtoTabs .tabBtn').forEach((b) => b.classList.toggle('active', b.dataset.tab === tab));
+    h.querySelectorAll('.howtoPage').forEach((p) => p.classList.toggle('hidden', p.dataset.page !== tab));
+    h.querySelector('.howtoBody').scrollTop = 0;
   }
 
   updateHud(g) {
