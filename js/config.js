@@ -136,12 +136,11 @@ export const HEN_TYPES = {
 export const HEN_WALK_CROP = { x0: 0.10, x1: 0.88, y0: 0.0, y1: 0.66, bellyY: 0.52, bellyRy: 0.12 };
 
 // Opcjonalne pliki dźwiękowe (mp3/ogg/wav). null = dźwięk generowany proceduralnie.
-// Muzyka (pętla): pełna głośność na ekranie tytułowym i w instrukcji, cicho w tle podczas gry.
+// Muzyka (pętla) na ekranie tytułowym i w instrukcji; po kliknięciu GRAJ wycisza się do zera.
 export const MUSIC = {
   file: 'assets/music/czarny_kogut.mp3',
   volume: 0.7,
-  fadeOut: 2.5,   // ile sekund trwa ściszanie do tła po kliknięciu GRAJ
-  gameLevel: 0.28, // głośność muzyki w tle podczas gry (względem ekranu tytułowego)
+  fadeOut: 2.5,   // ile sekund trwa wyciszanie po kliknięciu GRAJ
   duck: 0.25,     // na czas KUKURYKU muzyka cichnie do tej części poziomu tła
 };
 

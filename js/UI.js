@@ -40,6 +40,7 @@ export class UI {
       jump: this.$('#jumpBtn'),
       howto: this.$('#howto'),
       howtoBtn: this.$('#howtoBtn'),
+      musicBtn: this.$('#musicBtn'),
       howtoPlay: this.$('#howtoPlay'),
       howtoBack: this.$('#howtoBack'),
     };
@@ -52,6 +53,7 @@ export class UI {
     click(this.el.restart, () => { this.enterFullscreen(); game.start(); });
     click(this.el.howtoPlay, () => { this.enterFullscreen(); game.start(); });
     click(this.el.howtoBtn, () => { game.sound.unlock(); game.sound.play('click'); this.screen('howto'); });
+    click(this.el.musicBtn, () => { game.sound.unlock(); this.showMusic(game.sound.toggleMusic()); });
     click(this.el.howtoBack, () => { game.sound.play('click'); this.screen('menu'); });
     click(this.el.fsBtn, () => this.toggleFullscreen());
     tap(this.el.crow, () => { game.sound.unlock(); game.input.pressCrow(); this.el.crow.classList.add('pressed'); setTimeout(() => this.el.crow.classList.remove('pressed'), 120); });
@@ -93,6 +95,11 @@ export class UI {
     c.style.setProperty('--p', cd);
     const txt = cd > 0 ? String(secs) : '';
     if (this._crowTxt !== txt) { this.el.crowCd.textContent = txt; this._crowTxt = txt; }
+  }
+
+  showMusic(on) {
+    this.el.musicBtn.classList.toggle('off', !on);
+    this.$('#musicLbl').textContent = on ? 'MUZYKA: WŁ.' : 'MUZYKA: WYŁ.';
   }
 
   setJump(cd, ready) {

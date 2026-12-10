@@ -1,5 +1,5 @@
 // Główna pętla gry, stany, punktacja, fale.
-import { WORLD_W, WORLD_H, MUSIC, TUNING, NEST_SPOTS, SOLITARY, SIZES, COOP, FARMER_GATE, PLAYER_START, NEST_AVOID, depthScale } from './config.js';
+import { WORLD_W, WORLD_H, TUNING, NEST_SPOTS, SOLITARY, SIZES, COOP, FARMER_GATE, PLAYER_START, NEST_AVOID, depthScale } from './config.js';
 import { loadAssets } from './Assets.js';
 import { SoundManager } from './SoundManager.js';
 import { Input } from './Input.js';
@@ -46,6 +46,7 @@ export class Game {
     this.sound.playMusic(); // próba autoodtwarzania; jeśli zablokowane – ruszy przy pierwszym dotknięciu
     this.input = new Input();
     this.ui = new UI(root, this);
+    this.ui.showMusic(this.sound.musicEnabled);
 
     window.addEventListener('resize', () => this.resize());
     document.addEventListener('fullscreenchange', () => setTimeout(() => this.resize(), 50));
@@ -111,7 +112,7 @@ export class Game {
 
   start() {
     this.sound.unlock();
-    this.sound.setMusicLevel(MUSIC.gameLevel, MUSIC.fadeOut);
+    this.sound.fadeOutMusic(); // w trakcie gry bez muzyki – słychać kury, lisa i pianie
     this.sound.play('click');
     this.clearEntities();
     this.score = 0;

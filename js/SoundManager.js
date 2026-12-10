@@ -45,12 +45,13 @@ export class SoundManager {
     a.preload = 'auto';
     a.volume = MUSIC.volume;
     this.musicWanted = false;
+    try { this.musicEnabled = localStorage.getItem('blackcock_music') !== '0'; } catch (e) { this.musicEnabled = true; }
     // przeglądarki blokują autoodtwarzanie – startujemy przy pierwszym dotknięciu/klawiszu
-    const retry = () => { if (this.musicWanted && a.paused) this._playMusicEl(); };
+    const retry = () => { if (this.musicWanted && this.musicEnabled && a.paused) this._playMusicEl(); };
     for (const ev of ['pointerdown', 'keydown', 'touchend']) window.addEventListener(ev, retry, true);
     document.addEventListener('visibilitychange', () => {
       if (document.hidden) a.pause();
-      else if (this.musicWanted) this._playMusicEl();
+      else if (this.musicWanted && this.musicEnabled) this._playMusicEl();
     });
   }
 
@@ -82,7 +83,17 @@ export class SoundManager {
     }
     this.music.volume = MUSIC.volume * (this.musicGain ? 1 : level);
     this.music.muted = this.muted;
-    if (this.music.paused) this._playMusicEl();
+    if (this.musicEnabled && this.music.paused) this._playMusicEl();
+  }
+
+  // przycisk MUZYKA na ekranie tytułowym (wybór zapamiętywany)
+  toggleMusic() {
+    if (!this.music) return false;
+    this.musicEnabled = !this.musicEnabled;
+    try { localStorage.setItem('blackcock_music', this.musicEnabled ? '1' : '0'); } catch (e) { /* brak storage */ }
+    if (this.musicEnabled) { if (this.musicWanted) this.playMusic(this.musicLevel ?? 1); }
+    else this.music.pause();
+    return this.musicEnabled;
   }
 
   // płynna zmiana głośności muzyki (np. ściszenie do tła przy starcie gry)
