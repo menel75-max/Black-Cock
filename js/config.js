@@ -1,10 +1,9 @@
 // =====================================================================
 //  BLACK COCK – konfiguracja gry
 //  Wszystkie współrzędne są w "świecie" 1600 x 900 (proporcje 16:9),
-//  czyli w pikselach tła bg_farm.png przeskalowanego do 1600x900.
-//  Jeśli podmienisz tło na inne, popraw tutaj granice wybiegu,
-//  przeszkody, okluzory (obiekty, za którymi można się schować)
-//  oraz miejsca na gniazda.
+//  czyli w pikselach tła etapu przeskalowanego do 1600x900.
+//  Plansze etapów (tło, granice wybiegu, przeszkody, okluzory, gniazda,
+//  karcer, trasa gospodarza, wejścia lisa) są w tablicy LEVELS niżej.
 // =====================================================================
 
 export const WORLD_W = 1600;
@@ -17,7 +16,8 @@ export const WORLD_H = 900;
 // ---------------------------------------------------------------------
 export const ASSETS = {
   splash:   'assets/splash.png',
-  bg:       'assets/bg_farm.png',
+  bg:       'assets/bg_farm.png',     // plansza etapu 1
+  bg2:      'assets/bg_farm2.jpg',    // plansza etapu 2 (podwórko ze stodołą)
   rooster:  'assets/rooster.png',
   hen_nest: 'assets/hen_nest.png',
   hen:      'assets/hen.png',        // OPCJONALNY: kura w ruchu. Brak = wycinek z hen_nest.png
@@ -45,6 +45,7 @@ export const ASSETS = {
   fox_run2:   'assets/fox_run2.png',
   fox_jump:   'assets/fox_jump.png',    // skok przez płot
   fox_land:   'assets/fox_land.png',    // odbicie / lądowanie
+  fox_touchdown: 'assets/fox_touchdown.png', // przyziemienie na łapach po skoku
   // --- kury (wszystkie klatki patrzą w prawo)
   hen_brown_side:  'assets/hen_brown_side.png',
   hen_brown_front: 'assets/hen_brown_front.png',  // przód / dziobanie
@@ -62,7 +63,8 @@ export const ASSETS = {
   chick:    'assets/chick.png',
   farmer:   'assets/farmer.png',
   coop:     'assets/coop.png',
-  solitary: 'assets/solitary.png',
+  solitary: 'assets/solitary.png',            // karcer zamknięty (kogut w środku)
+  solitary_open: 'assets/solitary_open.png',  // karcer otwarty (pusty)
 };
 
 // Zestawy klatek: dla każdego trybu/kierunku lista plików (klucze z ASSETS).
@@ -97,6 +99,7 @@ export const ANIM = {
     run:   { frames: ['fox_run1', 'fox_run2'],   hs: [1.17, 1.16] },
     jump:  { frames: ['fox_jump'],               hs: [1.3] },
     land:  { frames: ['fox_land'],               hs: [1.47] },
+    touch: { frames: ['fox_touchdown'],          hs: [1.5] },  // przyziemienie po skoku
   },
 };
 
@@ -204,70 +207,170 @@ export function depthScale(y) {
   return 0.82 + 0.38 * Math.max(0, Math.min(1, (y - 440) / 440));
 }
 
-// ---------------------------------------------------------------------
-//  Granica wybiegu (wielokąt, po którym można chodzić – stopy postaci).
-// ---------------------------------------------------------------------
-export const WALK_POLY = [
-  [95, 478], [300, 462], [480, 452], [720, 438], [1000, 452],
-  [1012, 494], [1375, 500], [1385, 522], [1560, 525],
-  [1562, 655], [1150, 872], [24, 880], [24, 592], [95, 566],
+// =====================================================================
+//  ETAPY (plansze). Każdy etap ma własne tło, granicę wybiegu, przeszkody,
+//  okluzory, kurnik, karcer, gniazda, trasę gospodarza i wejścia lisa.
+//  Współrzędne w świecie 1600 x 900 (tło przeskalowane do tego rozmiaru).
+//  Pola etapu:
+//    walk       – wielokąt wybiegu (stopy postaci)
+//    obstacles  – kolizje + linia wzroku; jumpable = da się przeskoczyć (SKOK)
+//    occluders  – wycinki tła rysowane NAD postaciami stojącymi za nimi
+//                 (baseY = podstawa obiektu, front:true = zawsze na wierzchu)
+//    coop       – kurnik: sprite (x,y) + drzwi, z których wychodzą kury;
+//                 x: null = brak sprite'u (kury wychodzą z budynku na tle)
+//    solitary   – karcer (kotwica = środek podstawy) i jego kolizja
+//    goalHens   – po tylu obsłużonych kurach etap się kończy (0 = bez końca, fale)
+//    fox        – czy pojawia się lis
+//    vigilance  – czujność gospodarza (mnożniki względem TUNING)
+// =====================================================================
+export const LEVELS = [
+  {
+    name: 'ETAP 1', bg: 'bg', goalHens: 3, fox: false,
+    intro: 'Obsłuż 3 kury na gniazdach!',
+    vigilance: { view: 1, angle: 0, every: 1, stay: 1, chase: 0, lose: 0 },
+    walk: [
+      [95, 478], [300, 462], [480, 452], [720, 438], [1000, 452],
+      [1012, 494], [1375, 500], [1385, 522], [1560, 525],
+      [1562, 655], [1150, 872], [24, 880], [24, 592], [95, 566],
+    ],
+    obstacles: [
+      { name: 'stóg siana',   type: 'ellipse', x: 362, y: 522, rx: 88, ry: 32, blocksSight: true },
+      { name: 'balia',        type: 'ellipse', x: 488, y: 494, rx: 46, ry: 18, blocksSight: false, jumpable: true },
+      { name: 'koryto L',     type: 'rect', x0: 502, y0: 530, x1: 652, y1: 580, blocksSight: false, jumpable: true },
+      { name: 'balia duża',   type: 'ellipse', x: 150, y: 630, rx: 86, ry: 36, blocksSight: false, jumpable: true },
+      { name: 'pompa',        type: 'ellipse', x: 815, y: 452, rx: 22, ry: 10, blocksSight: false },
+      { name: 'koryto P',     type: 'rect', x0: 1088, y0: 535, x1: 1238, y1: 592, blocksSight: false, jumpable: true },
+      { name: 'taczka',       type: 'rect', x0: 1262, y0: 598, x1: 1455, y1: 664, blocksSight: true, jumpable: true },
+      { name: 'kamienie',     type: 'ellipse', x: 105, y: 755, rx: 60, ry: 16, blocksSight: false, jumpable: true },
+    ],
+    occluders: [
+      { name: 'stóg siana', baseY: 540, poly: [[272, 548], [282, 488], [318, 445], [352, 428], [392, 436], [430, 470], [452, 520], [450, 552], [360, 560]] },
+      { name: 'balia duża', baseY: 660, poly: [[62, 600], [100, 578], [200, 578], [238, 600], [222, 660], [160, 672], [92, 660]] },
+      { name: 'taczka',     baseY: 664, poly: [[1252, 590], [1268, 535], [1360, 500], [1400, 495], [1545, 515], [1545, 535], [1470, 560], [1460, 650], [1440, 650], [1330, 640], [1312, 678], [1270, 670], [1252, 630]] },
+      { name: 'płot przód', front: true, poly: [[1132, 900], [1132, 760], [1200, 740], [1462, 640], [1480, 628], [1530, 640], [1600, 630], [1600, 900]] },
+    ],
+    coop: { x: 1182, y: 500, door: { x: 1088, y: 506 } },
+    solitary: { x: 1470, y: 512, collider: { x0: 1380, y0: 470, x1: 1560, y1: 528 } },
+    // ulubione ustronne miejsca na gniazda (reszta losowo po wybiegu)
+    nestSpots: [
+      { x: 330, y: 470, label: 'za stogiem' },
+      { x: 128, y: 700, label: 'przy balii' },
+      { x: 1015, y: 715, label: 'na słomie' },
+      { x: 1320, y: 560, label: 'za taczką' },
+      { x: 705, y: 520, label: 'przy korycie' },
+      { x: 540, y: 775, label: 'w trawie' },
+      { x: 1160, y: 640, label: 'pod korytem' },
+      { x: 230, y: 525, label: 'przy płocie' },
+      { x: 890, y: 495, label: 'przy pompie' },
+      { x: 1480, y: 600, label: 'w kącie' },
+    ],
+    // wejście gospodarza (brama) i punkty jego obchodu
+    farmerGate: { x: 612, y: 445 },
+    farmerWaypoints: [
+      [612, 520], [760, 600], [900, 560], [1000, 650], [820, 760], [600, 700],
+      [420, 640], [280, 720], [250, 580], [700, 650], [1120, 700], [1180, 620],
+    ],
+    // strefy bez gniazd (pod przyciskami interfejsu na dole ekranu)
+    nestAvoid: [
+      { x0: 0, y0: 560, x1: 430, y1: 900 },     // przyciski GRZMOT / KUKURYKU / SKOK
+      { x0: 1240, y0: 600, x1: 1600, y1: 900 }, // joystick
+    ],
+    playerStart: { x: 800, y: 650 },
+    // wejścia lisa: out = za płotem, edge = tuż przed płotem (odbicie), in = lądowanie
+    foxGates: [
+      { out: { x: -120, y: 520 }, edge: { x: 35, y: 516 },  in: { x: 175, y: 548 } },
+      { out: { x: -120, y: 780 }, edge: { x: -10, y: 770 }, in: { x: 110, y: 820 } },
+      { out: { x: 1730, y: 585 }, edge: { x: 1600, y: 585 }, in: { x: 1500, y: 590 } },
+      { out: { x: 930, y: 300 },  edge: { x: 930, y: 395 },  in: { x: 930, y: 485 }, back: true },
+    ],
+  },
+  {
+    name: 'ETAP 2', bg: 'bg2', goalHens: 0, fox: true,
+    intro: 'Uwaga na lisa! Gospodarz jest czujniejszy.',
+    // gospodarz od razu czujniejszy: dalej i szerzej widzi, częściej przychodzi,
+    // dłużej zostaje, dłużej goni i trudniej go zgubić
+    vigilance: { view: 1.15, angle: 10, every: 0.75, stay: 1.2, chase: 1.5, lose: 0.8 },
+    walk: [
+      [300, 565], [342, 505], [352, 470], [470, 460], [560, 455], [720, 455],
+      [840, 462], [1000, 470], [1360, 472], [1388, 502], [1430, 506], [1432, 592],
+      [1586, 598], [1586, 722], [1178, 888], [24, 888], [24, 662], [240, 714], [258, 706],
+    ],
+    obstacles: [
+      { name: 'studnia',      type: 'ellipse', x: 402, y: 486, rx: 56, ry: 20, blocksSight: true },
+      { name: 'wóz',          type: 'ellipse', x: 572, y: 606, rx: 128, ry: 38, blocksSight: true, jumpable: true },
+      { name: 'beczki',       type: 'ellipse', x: 718, y: 598, rx: 42, ry: 26, blocksSight: false, jumpable: true },
+      { name: 'stóg siana',   type: 'ellipse', x: 1090, y: 552, rx: 84, ry: 22, blocksSight: true },
+      { name: 'balia',        type: 'ellipse', x: 982, y: 784, rx: 62, ry: 20, blocksSight: false, jumpable: true },
+      { name: 'koryto',       type: 'rect', x0: 1022, y0: 792, x1: 1140, y1: 830, blocksSight: false, jumpable: true },
+      { name: 'bańki na mleko', type: 'ellipse', x: 286, y: 690, rx: 38, ry: 12, blocksSight: false, jumpable: true },
+      { name: 'skrzynka',     type: 'rect', x0: 100, y0: 680, x1: 190, y1: 706, blocksSight: false, jumpable: true },
+      { name: 'kamienie',     type: 'ellipse', x: 105, y: 762, rx: 66, ry: 14, blocksSight: false, jumpable: true },
+      { name: 'taczka',       type: 'rect', x0: 214, y0: 534, x1: 326, y1: 556, blocksSight: false, jumpable: true },
+      { name: 'buda',         type: 'rect', x0: 1390, y0: 470, x1: 1502, y1: 500, blocksSight: true },
+    ],
+    occluders: [
+      { name: 'studnia',  baseY: 500, poly: [[345, 500], [348, 388], [342, 382], [400, 352], [458, 382], [452, 392], [452, 500], [400, 508]] },
+      { name: 'wóz',      baseY: 640, poly: [[440, 560], [452, 525], [500, 508], [590, 480], [650, 485], [690, 505], [700, 560], [698, 600], [610, 652], [540, 656], [452, 640]] },
+      { name: 'beczki',   baseY: 622, poly: [[694, 540], [722, 528], [752, 536], [756, 600], [748, 626], [665, 626], [662, 590], [696, 584]] },
+      { name: 'stóg siana', baseY: 568, poly: [[1010, 562], [1014, 524], [1040, 492], [1100, 484], [1146, 494], [1170, 520], [1168, 564], [1090, 576]] },
+      { name: 'balia',    baseY: 800, poly: [[915, 732], [960, 715], [1010, 712], [1046, 730], [1040, 796], [980, 810], [924, 796]] },
+      { name: 'koryto',   baseY: 834, poly: [[1015, 792], [1110, 762], [1146, 770], [1142, 802], [1052, 840], [1018, 832]] },
+      { name: 'bańki',    baseY: 700, poly: [[250, 642], [290, 628], [322, 640], [322, 696], [286, 706], [250, 698]] },
+      { name: 'buda',     baseY: 498, poly: [[1384, 452], [1440, 410], [1502, 442], [1502, 498], [1392, 498]] },
+      { name: 'płot przód', front: true, poly: [[1155, 900], [1158, 786], [1190, 774], [1216, 790], [1464, 700], [1468, 680], [1510, 682], [1515, 700], [1600, 664], [1600, 900]] },
+    ],
+    // kury wychodzą z bocznych drzwi stodoły (budynek jest na tle, bez osobnego sprite'u)
+    coop: { x: null, y: null, door: { x: 882, y: 478 } },
+    solitary: { x: 1300, y: 606, collider: { x0: 1208, y0: 566, x1: 1396, y1: 616 } },
+    nestSpots: [
+      { x: 352, y: 536, label: 'przy studni' },
+      { x: 790, y: 540, label: 'za beczkami' },
+      { x: 950, y: 520, label: 'przy stogu' },
+      { x: 1210, y: 530, label: 'za stogiem' },
+      { x: 1000, y: 650, label: 'na klepisku' },
+      { x: 850, y: 720, label: 'przy drodze' },
+      { x: 560, y: 700, label: 'przy kałuży' },
+      { x: 1140, y: 700, label: 'na klepisku' },
+      { x: 700, y: 810, label: 'w trawie' },
+      { x: 1300, y: 510, label: 'pod wiatą' },
+      { x: 480, y: 780, label: 'przy kamieniach' },
+    ],
+    farmerGate: { x: 640, y: 462 },
+    farmerWaypoints: [
+      [640, 530], [800, 560], [950, 610], [1100, 660], [900, 720], [700, 720],
+      [480, 700], [360, 770], [800, 820], [1180, 690], [960, 520], [1250, 530],
+    ],
+    nestAvoid: [
+      { x0: 0, y0: 560, x1: 430, y1: 900 },
+      { x0: 1240, y0: 600, x1: 1600, y1: 900 },
+      { x0: 0, y0: 836, x1: 1600, y1: 900 },    // sam dół ekranu
+      { x0: 1100, y0: 760, x1: 1600, y1: 900 }, // przy przednim płocie
+    ],
+    playerStart: { x: 800, y: 660 },
+    foxGates: [
+      { out: { x: -120, y: 800 }, edge: { x: -10, y: 790 }, in: { x: 90, y: 830 } },
+      { out: { x: 1730, y: 640 }, edge: { x: 1600, y: 640 }, in: { x: 1515, y: 655 } },
+      { out: { x: 520, y: 330 },  edge: { x: 520, y: 440 },  in: { x: 520, y: 505 }, back: true },
+      { out: { x: 1560, y: 360 }, edge: { x: 1560, y: 455 }, in: { x: 1520, y: 615 }, back: true },
+    ],
+  },
 ];
 
-// Przeszkody (kolizja + blokowanie linii wzroku). Elipsy przy ziemi lub prostokąty.
-// jumpable: true = kogut może je przeskoczyć (przycisk SKOK).
-export const OBSTACLES = [
-  { name: 'stóg siana',   type: 'ellipse', x: 362, y: 522, rx: 88, ry: 32, blocksSight: true },
-  { name: 'balia',        type: 'ellipse', x: 488, y: 494, rx: 46, ry: 18, blocksSight: false, jumpable: true },
-  { name: 'koryto L',     type: 'rect', x0: 502, y0: 530, x1: 652, y1: 580, blocksSight: false, jumpable: true },
-  { name: 'balia duża',   type: 'ellipse', x: 150, y: 630, rx: 86, ry: 36, blocksSight: false, jumpable: true },
-  { name: 'pompa',        type: 'ellipse', x: 815, y: 452, rx: 22, ry: 10, blocksSight: false },
-  { name: 'koryto P',     type: 'rect', x0: 1088, y0: 535, x1: 1238, y1: 592, blocksSight: false, jumpable: true },
-  { name: 'taczka',       type: 'rect', x0: 1262, y0: 598, x1: 1455, y1: 664, blocksSight: true, jumpable: true },
-  { name: 'kamienie',     type: 'ellipse', x: 105, y: 755, rx: 60, ry: 16, blocksSight: false, jumpable: true },
-];
+// Bieżący etap – wartości poniżej są podmieniane przez applyLevel() (żywe powiązania ES:
+// moduły importujące np. WALK_POLY zawsze widzą wartości aktualnego etapu).
+export let LEVEL = LEVELS[0];
+export let WALK_POLY, OBSTACLES, OCCLUDERS, COOP, SOLITARY, NEST_SPOTS, FARMER_GATE,
+  FARMER_WAYPOINTS, NEST_AVOID, PLAYER_START, FOX_GATES;
 
-// Okluzory – wycinki tła (wielokąty), które rysowane są NAD postaciami stojącymi za nimi.
-// baseY = linia "podstawy" obiektu (sortowanie Y). front:true = zawsze na wierzchu.
-export const OCCLUDERS = [
-  { name: 'stóg siana', baseY: 540, poly: [[272, 548], [282, 488], [318, 445], [352, 428], [392, 436], [430, 470], [452, 520], [450, 552], [360, 560]] },
-  { name: 'balia duża', baseY: 660, poly: [[62, 600], [100, 578], [200, 578], [238, 600], [222, 660], [160, 672], [92, 660]] },
-  { name: 'taczka',     baseY: 664, poly: [[1252, 590], [1268, 535], [1360, 500], [1400, 495], [1545, 515], [1545, 535], [1470, 560], [1460, 650], [1440, 650], [1330, 640], [1312, 678], [1270, 670], [1252, 630]] },
-  { name: 'płot przód', front: true, poly: [[1132, 900], [1132, 760], [1200, 740], [1462, 640], [1480, 628], [1530, 640], [1600, 630], [1600, 900]] },
-];
-
-// Budynki stawiane jako sprite'y (kotwica = środek podstawy).
-export const COOP = { x: 1182, y: 500, door: { x: 1088, y: 506 } };
-export const SOLITARY = { x: 1470, y: 512, collider: { x0: 1380, y0: 470, x1: 1560, y1: 528 } };
-
-// Ulubione ustronne miejsca na gniazda. Część gniazd losuje się z tej listy,
-// reszta trafia w losowe punkty wybiegu.
-export const NEST_SPOTS = [
-  { x: 330, y: 470, label: 'za stogiem' },
-  { x: 128, y: 700, label: 'przy balii' },
-  { x: 1015, y: 715, label: 'na słomie' },
-  { x: 1320, y: 560, label: 'za taczką' },
-  { x: 705, y: 520, label: 'przy korycie' },
-  { x: 540, y: 775, label: 'w trawie' },
-  { x: 1160, y: 640, label: 'pod korytem' },
-  { x: 230, y: 525, label: 'przy płocie' },
-  { x: 890, y: 495, label: 'przy pompie' },
-  { x: 1480, y: 600, label: 'w kącie' },
-];
-
-// Wejście / wyjście gospodarza (brama) i punkty jego obchodu.
-export const FARMER_GATE = { x: 612, y: 445 };
-export const FARMER_WAYPOINTS = [
-  [612, 520], [760, 600], [900, 560], [1000, 650], [820, 760], [600, 700],
-  [420, 640], [280, 720], [250, 580], [700, 650], [1120, 700], [1180, 620],
-];
-
-// Strefy, w których nie stawiamy gniazd (pod przyciskami interfejsu na dole ekranu).
-export const NEST_AVOID = [
-  { x0: 0, y0: 560, x1: 430, y1: 900 },     // przyciski GRZMOT / KUKURYKU / SKOK
-  { x0: 1240, y0: 600, x1: 1600, y1: 900 }, // joystick
-];
-
-export const PLAYER_START = { x: 800, y: 650 };
+export function applyLevel(i) {
+  LEVEL = LEVELS[Math.max(0, Math.min(LEVELS.length - 1, i))];
+  WALK_POLY = LEVEL.walk; OBSTACLES = LEVEL.obstacles; OCCLUDERS = LEVEL.occluders;
+  COOP = LEVEL.coop; SOLITARY = LEVEL.solitary; NEST_SPOTS = LEVEL.nestSpots;
+  FARMER_GATE = LEVEL.farmerGate; FARMER_WAYPOINTS = LEVEL.farmerWaypoints;
+  NEST_AVOID = LEVEL.nestAvoid; PLAYER_START = LEVEL.playerStart; FOX_GATES = LEVEL.foxGates;
+  return LEVEL;
+}
+applyLevel(0);
 
 // ---------------------------------------------------------------------
 //  Balans rozgrywki
@@ -323,11 +426,3 @@ export const TUNING = {
   vibrate: true,            // wibracje telefonu przy GRZMOCIE
 };
 
-// Miejsca, którymi lis wchodzi na wybieg: out = poza ekranem/za płotem, edge = tuż przed
-// płotem (odbicie), in = lądowanie na wybiegu. Lis przeskakuje edge → in i z powrotem.
-export const FOX_GATES = [
-  { out: { x: -120, y: 520 }, edge: { x: 35, y: 516 },  in: { x: 175, y: 548 } },
-  { out: { x: -120, y: 780 }, edge: { x: -10, y: 770 }, in: { x: 110, y: 820 } },
-  { out: { x: 1730, y: 585 }, edge: { x: 1600, y: 585 }, in: { x: 1500, y: 590 } },
-  { out: { x: 930, y: 300 },  edge: { x: 930, y: 395 },  in: { x: 930, y: 485 }, back: true },
-];

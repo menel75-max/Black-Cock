@@ -240,6 +240,8 @@ export async function loadAssets(onProgress) {
     out.textures.hen = PIXI.Texture.from(makeHenWalk(out.images.hen_nest));
   }
   if (!out.textures.chick_egg) out.textures.chick_egg = out.textures.chick;
+  if (!out.textures.bg2) out.textures.bg2 = out.textures.bg;          // brak planszy 2 = plansza 1
+  if (!out.textures.solitary_open) out.textures.solitary_open = out.textures.solitary;
   // tekstury kury na gnieździe
   out.sitTexture = (spec) => {
     if (spec.startsWith('@sit:')) {

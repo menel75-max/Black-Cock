@@ -165,6 +165,12 @@ button.round {
 .panel .big { font-size: calc(var(--u) * 7); color: #2a1606; }
 .panel #best { font-size: calc(var(--u) * 2); color: #b8401a; margin-bottom: calc(var(--u) * 1); }
 .panel p { font-family: Arial, sans-serif; font-size: calc(var(--u) * 1.6); line-height: 1.6; margin-bottom: calc(var(--u) * 1.5); }
+.stagePanel h2 { font-size: calc(var(--u) * 4.4); }
+.stageNext { display: flex; align-items: center; gap: calc(var(--u) * 1.5); margin: 0 auto calc(var(--u) * 1.8); max-width: calc(var(--u) * 46); text-align: left;
+  background: #ffe9a8; border: calc(var(--u) * .25) solid #000; border-radius: calc(var(--u) * 1); padding: calc(var(--u) * .8) calc(var(--u) * 1.4); }
+.stageNext img { width: calc(var(--u) * 9); flex: none; filter: drop-shadow(2px 2px 0 rgba(0,0,0,.35)); }
+.stageNext b { font-size: calc(var(--u) * 2.6); color: #e0400a; text-shadow: var(--outline); letter-spacing: .05em; }
+.stageNext span { font-family: Arial, sans-serif; font-size: calc(var(--u) * 1.5); line-height: 1.4; color: #2a1606; letter-spacing: normal; }
 .panel .row { display: flex; gap: calc(var(--u) * 2); justify-content: center; align-items: center; }
 .err { position: absolute; bottom: 1em; left: 1em; color: #f66; font-family: monospace; }
 

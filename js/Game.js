@@ -1,5 +1,5 @@
 // Główna pętla gry, stany, punktacja, fale.
-import { WORLD_W, WORLD_H, TUNING, NEST_SPOTS, SOLITARY, SIZES, COOP, FARMER_GATE, PLAYER_START, NEST_AVOID, depthScale } from './config.js';
+import { WORLD_W, WORLD_H, TUNING, NEST_SPOTS, SOLITARY, SIZES, COOP, FARMER_GATE, PLAYER_START, NEST_AVOID, LEVELS, LEVEL, applyLevel, depthScale } from './config.js';
 import { loadAssets } from './Assets.js';
 import { SoundManager } from './SoundManager.js';
 import { Input } from './Input.js';
@@ -104,6 +104,7 @@ export class Game {
     for (const e of this.eggs || []) if (e.alive) e.destroy();
     if (this.crowRing) this.crowRing.clear();
     this.player = null; this.farmer = null;
+    if (this.world) this.world.setSolitaryClosed(false);
     this.hens = []; this.chicks = []; this.popups = []; this.nests = []; this.eggs = [];
     if (this.fx) this.fx.clear();
     if (this.progress) this.progress.clear();
@@ -118,6 +119,9 @@ export class Game {
     this.clearEntities();
     this.score = 0;
     this.wave = 1;
+    // ?etap=2 w adresie – start od razu od wskazanego etapu (do testów)
+    const m = /[?&]etap=(\d+)/.exec(location.search);
+    this.setLevel(m ? +m[1] - 1 : 0);
     this.maxLives = TUNING.lives;
     this.lives = TUNING.lives;
     this.stats = { hens: 0, chicks: 0, jailed: 0, missed: 0, foxes: 0, lost: 0 };
@@ -127,15 +131,65 @@ export class Game {
     this.shakeT = 0;
     this.crowCd = 0;
     this.jumpCd = 0;
+    this.spawnStage();
+    this.ui._lives = -1;
+    this.ui.screen('play');
+    this.ui.updateHud(this);
+  }
+
+  // ------------------------------------------------------------ etapy
+  get level() { return LEVEL; }
+  get levelName() { return LEVEL.name; }
+
+  setLevel(i) {
+    this.levelIdx = i;
+    applyLevel(i);
+    this.world.build();
+    this.fx.clear();
+    this.stageHens = 0;
+    this.stageScore0 = this.score || 0;
+    this.clearT = 0;
+  }
+
+  // gniazda i postacie na świeżej planszy etapu
+  spawnStage() {
+    this.henT = 1.5;
+    this.jailT = 0;
+    this.crowCd = 0;
+    this.jumpCd = 0;
     this.placeNests(TUNING.nests);
     this.player = new Player(this);
     this.farmer = new Farmer(this);
     this.fox = new Fox(this);
     this.state = 'play';
-    this.ui._lives = -1;
+    this.ui.toast(LEVEL.name + ': ' + LEVEL.intro, 'info');
+  }
+
+  // cel etapu osiągnięty: plansza podsumowania (kolejny etap) po krótkiej chwili
+  stageClear() {
+    const next = LEVELS[this.levelIdx + 1];
+    if (!next) return;
+    this.state = 'stage';
+    this.vibrate(0);
+    this.root.classList.remove('chase');
+    this.sound.stopAmbient(0.8);
+    this.sound.play('point');
+    setTimeout(() => this.sound.play('point'), 160);
+    setTimeout(() => this.sound.play('hatch'), 320);
+    this.ui.stageClear(this, LEVEL, next);
+  }
+
+  nextStage() {
+    if (this.state !== 'stage') return;
+    this.sound.unlock();
+    this.sound.play('click');
+    this.clearEntities();
+    this.setLevel(this.levelIdx + 1);
+    this.wave = 1;
+    this.spawnStage();
+    this.sound.startAmbient();
     this.ui.screen('play');
     this.ui.updateHud(this);
-    this.ui.toast('Znajdź kury na gniazdach!', 'info');
   }
 
   // Losowe rozstawienie gniazd: część w ustronnych miejscach, część gdziekolwiek.
@@ -179,7 +233,8 @@ export class Game {
   // ------------------------------------------------------------ pętla
   loop(dt) {
     if (this.state === 'play') this.update(dt);
-    else if (this.state === 'over' || this.state === 'menu') { this.fx && this.fx.update(dt); }
+    else if (this.state === 'over' || this.state === 'menu' || this.state === 'stage') { this.fx && this.fx.update(dt); }
+    if (this.state === 'stage' && this.input.consumeAction()) this.nextStage(); // SPACJA / ENTER = DALEJ
     // trzęsienie ekranu
     if (this.shakeT > 0) {
       this.shakeT -= dt;
@@ -240,8 +295,11 @@ export class Game {
     // --- koniec gry z opóźnieniem po zamknięciu w karcerze
     if (this.overT > 0) { this.overT -= dt; if (this.overT <= 0) { this.gameOver(); return; } }
 
-    // --- fale
-    const w = 1 + Math.floor(this.score / TUNING.waveEvery);
+    // --- cel etapu osiągnięty
+    if (this.clearT > 0) { this.clearT -= dt; if (this.clearT <= 0) { this.stageClear(); return; } }
+
+    // --- fale (tylko na etapie bez celu – liczone od punktów zdobytych na tym etapie)
+    const w = LEVEL.goalHens ? 1 : 1 + Math.floor((this.score - this.stageScore0) / TUNING.waveEvery);
     if (w > this.wave) {
       this.wave = w;
       this.ui.toast('FALA ' + w + '! Gospodarz czujniejszy…', 'info');
@@ -334,6 +392,13 @@ export class Game {
     hen.finishMating();
     p.endAction();
     this.stats.hens++;
+    this.stageHens++;
+    // cel etapu (np. 3 kury na etapie 1) – po chwili plansza "ETAP UKOŃCZONY"
+    if (LEVEL.goalHens && this.stageHens >= LEVEL.goalHens && !this.clearT && LEVELS[this.levelIdx + 1]) {
+      this.clearT = 1.8;
+      p.invuln = 99;
+      this.ui.toast('Cel etapu osiągnięty!', 'ok');
+    }
     this.addScore(TUNING.pointsPerHen, hen.x, hen.y - 90);
     this.fx.stars(hen.x, hen.y - 40, 7);
     this.fx.feathers(hen.x, hen.y - 40, 6, hen.def.feathers === 'brown');
@@ -438,6 +503,7 @@ export class Game {
     p.state = 'jail';
     p.root.visible = false;
     this.sound.play('lock');
+    this.world.setSolitaryClosed(true); // drzwi karceru zatrzaśnięte
     this.stats.jailed++;
     this.loseLife();
     this.fx.bigDust(SOLITARY.x, SOLITARY.y, 10);
@@ -463,6 +529,7 @@ export class Game {
     this.ui.showJail(true, prog);
     if (this.jailT <= 0) {
       this.world.shakeSolitary(0);
+      this.world.setSolitaryClosed(false); // drzwi otwarte – kogut wychodzi
       this.ui.showJail(false);
       this.player.release(sol.x - 40, sol.collider.y1 + 30);
       this.fx.bigDust(sol.x - 40, sol.collider.y1 + 30, 8);

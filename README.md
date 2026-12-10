@@ -36,20 +36,28 @@ Pełny opis sterowania i zasad jest też w grze: przycisk **INSTRUKCJA** w prawy
 | Karcer | szybko klikaj SPACJĘ | szybko stukaj przycisk |
 | Pauza | Esc / P | ⏸ |
 
+## Etapy
+
+- **Etap 1** – pierwsze podwórko (`bg_farm.png`). Kończy się, gdy obsłużysz **3 kury**. Lisa jeszcze nie ma. Postęp widać w HUD („ETAP 1 · 🐔 2/3”).
+- Po osiągnięciu celu pojawia się plansza **ETAP 1 UKOŃCZONY!** z zapowiedzią kolejnego etapu i przyciskiem **DALEJ** (albo SPACJA / Enter). Punkty, serduszka i statystyki przechodzą dalej.
+- **Etap 2** – nowe podwórko ze stodołą, studnią i wozem (`bg_farm2.jpg`). Pojawia się **lis**, a gospodarz od razu jest **czujniejszy**: widzi dalej i szerzej, przychodzi częściej, zostaje dłużej i trudniej go zgubić w pościgu. Karcer stoi obok stodoły. Kury wychodzą z bocznych drzwi stodoły. Od tego etapu co 400 pkt zaczyna się nowa fala.
+- Etapy opisuje tablica `LEVELS` w `config.js`: tło, granica wybiegu, przeszkody, okluzory, kurnik, karcer, gniazda, trasa gospodarza, wejścia lisa, cel (`goalHens`), obecność lisa (`fox`) i czujność gospodarza (`vigilance`). Dopisanie kolejnego obiektu do tablicy dodaje następny etap.
+- Do testów: `index.html?etap=2` startuje od razu od etapu 2, a `?debug=1` rysuje granice wybiegu, kolizje i okluzory.
+
 ## Zasady
 
 1. Na wybiegu losowo rozstawione są puste gniazda (część w ustronnych miejscach). Z kurnika co chwilę wychodzi kura (brązowa albo biała), po drodze dziobie ziarno, idzie do wolnego gniazda i siada na nim (nad nią pojawia się ♥).
 2. Podejdź do niej i włącz akcję specjalną. Trwa ona ok. 2,5 s. Kura zrywa się z gniazda, a w gnieździe zostają jajka. Po chwili jajka się trzęsą, wyskakują z gniazda, pękają (kurczak w skorupce) i wybiegają z nich kurczaki (punkty!). Dotknięcie biegającego kurczaka daje bonus.
 3. **SKOK** – kogut przeskakuje niskie przeszkody (taczka, koryta, balie, kamienie; flaga `jumpable` w `OBSTACLES`). W locie gospodarz go nie złapie. Stogu siana, karceru i płotu nie przeskoczy.
-4. **Lis** zakrada się zza płotu, gdy gospodarza nie ma w obejściu: przeskakuje płot, skrada się do kury na gnieździe, porywa ją w pysku i ucieka z powrotem za płot. KUKURYKU z bliska (`foxScareDist`) przegania lisa – puszcza kurę, a gracz dostaje punkty. Gdy wraca gospodarz, lis też ucieka. Miejsca wejścia lisa są w `FOX_GATES`.
+4. **Lis** (od etapu 2) zakrada się zza płotu, gdy gospodarza nie ma w obejściu: przeskakuje płot, skrada się do kury na gnieździe, porywa ją w pysku i ucieka z powrotem za płot. KUKURYKU z bliska (`foxScareDist`) przegania lisa – puszcza kurę, a gracz dostaje punkty. Gdy wraca gospodarz, lis też ucieka. Miejsca wejścia lisa są w `foxGates` etapu (`LEVELS` w `config.js`).
 5. **Wibracje:** GRZMOT wibruje telefonem przez cały czas akcji (Android; iPhone nie obsługuje wibracji ze stron WWW). Wyłączysz to w `TUNING.vibrate`.
 6. **KUKURYKU!** Kogut pieje z zachwytu: kury w zasięgu podskakują, siedzące czekają dłużej, a idące biegną szybciej do gniazda najbliżej koguta. Z kurnika od razu wybiega nowa kura. Ale uwaga: gospodarz na wybiegu słyszy pianie i idzie sprawdzić, co się dzieje.
 7. Co kilkanaście sekund na wybieg wchodzi **gospodarz**. Ma stożek wzroku (żółty). Jeśli przyłapie cię w trakcie akcji, zaczyna się pościg (stożek robi się czerwony, nad głową pojawia się „!”).
 8. Uciekaj i kluczyj. Stóg siana, taczka i karcer zasłaniają widok. Po ok. 7,5 s albo po ok. 2,8 s bez kontaktu wzrokowego gospodarz odpuszcza.
 9. Złapany kogut ląduje w **karcerze**. Klikaj, żeby szybciej się wyrwać.
 10. **Życia = 3 serduszka** u góry ekranu. Serduszko pęka na pół, gdy kogut trafi do karceru albo lis ucieknie z kurą za płot (dopóki lis jest na podwórku, kurę można jeszcze uratować). Pęknięciu towarzyszy trzask (`_crack` w `SoundManager`), lekkie drżenie ekranu, wibracja telefonu i animacja rozłupania. Po 3 pęknięciach gra się kończy.
-10. Co 400 punktów zaczyna się nowa **fala**: dodatkowe gniazdo, więcej kur, częstsze wizyty, szybszy i bardziej czujny gospodarz.
-11. Kura, która za długo czeka na gnieździe, obraża się i wraca do kurnika (♥ zaczyna migać na pomarańczowo).
+11. Na etapie 2 co 400 punktów zaczyna się nowa **fala**: dodatkowe gniazdo, więcej kur, częstsze wizyty, szybszy i bardziej czujny gospodarz.
+12. Kura, która za długo czeka na gnieździe, obraża się i wraca do kurnika (♥ zaczyna migać na pomarańczowo).
 
 ## Struktura projektu
 
@@ -83,7 +91,8 @@ Wrzuć pliki PNG (z przezroczystym tłem) do `assets/` pod tymi nazwami:
 | Plik | Co to jest |
 |---|---|
 | `splash.png` | ekran tytułowy (16:9) |
-| `bg_farm.png` | tło wybiegu (16:9, gra rysuje je w 1600×900) |
+| `bg_farm.png` | tło wybiegu etapu 1 (16:9, gra rysuje je w 1600×900) |
+| `bg_farm2.jpg` | tło wybiegu etapu 2 (podwórko ze stodołą) |
 | `rooster.png` | czarny kogut |
 | `hen_nest.png` | kura na gnieździe |
 | `hen.png` | *(opcjonalnie)* kura w ruchu. Bez tego pliku gra wycina górę z `hen_nest.png` |
@@ -95,14 +104,15 @@ Wrzuć pliki PNG (z przezroczystym tłem) do `assets/` pod tymi nazwami:
 | `farmer_front.png` | *(opcjonalnie)* gospodarz idący przodem / stojący |
 | `farmer_run.png` | *(opcjonalnie)* gospodarz w pościgu |
 | `farmer_back1.png` + `farmer_back2.png` | *(opcjonalnie)* gospodarz idący tyłem (w górę ekranu) |
-| `fox_walk/lick/sneak/crouch/crawl/run1/run2/jump/land.png` | lis: chód, oblizywanie, skradanie, przyczajenie, pełzanie, bieg (2 klatki), skok, odbicie. Wysokości kadrów w `ANIM.fox` (`hs`) |
+| `fox_walk/lick/sneak/crouch/crawl/run1/run2/jump/land/touchdown.png` | lis: chód, oblizywanie, skradanie, przyczajenie, pełzanie, bieg (2 klatki), skok, odbicie, przyziemienie na łapach po skoku. Wysokości kadrów w `ANIM.fox` (`hs`) |
 | `hen_brown_side/front/happy/curious.png` | *(opcjonalnie)* brązowa kura: bokiem, przodem (dziobanie), trzepot, zaciekawiona pianiem |
 | `hen_white_side/peck/panic/curious.png` | *(opcjonalnie)* biała kura: bokiem, dziobanie, trzepot, zaciekawiona pianiem |
 | `nest_empty.png` / `nest_eggs.png` | puste gniazdo / gniazdo z jajkami |
 | `egg.png` / `chick_egg.png` | jajko / kurczak w skorupce |
 | `farmer.png` | gospodarz |
 | `coop.png` | kurnik |
-| `solitary.png` | karcer |
+| `solitary.png` | karcer zamknięty (kogut w środku) |
+| `solitary_open.png` | karcer otwarty (pusty) – brak pliku = `solitary.png` |
 
 **Klatki animacji:** gra wybiera klatkę według kierunku ruchu (bok, przód, tył) i trybu (pościg, karmienie, zamykanie w karcerze). Kilka plików w jednym zestawie zmienia się co krok. Mapowanie jest w `ANIM` w `config.js`. Szalony `rooster.png` (rozłożone skrzydła) zostaje na akcję i chwilę złapania, a `farmer.png` (wyciągnięta ręka) na zamykanie w karcerze. Brak pliku klatki = użycie `rooster.png` / `farmer.png`.
 

@@ -1,6 +1,6 @@
 // Wybieg: tło, budynki, kolizje, okluzory (chowanie się za obiektami), linia wzroku.
 import {
-  WORLD_W, WORLD_H, WALK_POLY, OBSTACLES, OCCLUDERS, COOP, SOLITARY, SIZES, depthScale,
+  WORLD_W, WORLD_H, WALK_POLY, OBSTACLES, OCCLUDERS, COOP, SOLITARY, SIZES, LEVEL, depthScale,
 } from './config.js';
 
 const PIXI = window.PIXI;
@@ -17,30 +17,45 @@ function pointInPoly(x, y, poly) {
 export class World {
   constructor(game) {
     this.game = game;
-    const L = game.layers;
-    const T = game.assets.textures;
-
-    // tło
-    this.bg = new PIXI.Sprite(T.bg);
-    this.bg.width = WORLD_W; this.bg.height = WORLD_H;
-    this.bg.zIndex = -100000;
-    L.world.addChild(this.bg);
 
     // warstwa na stożek wzroku i wskaźniki na ziemi
     this.groundFx = new PIXI.Container();
     this.groundFx.zIndex = -50000;
-    L.world.addChild(this.groundFx);
+    game.layers.world.addChild(this.groundFx);
+
+    this.parts = [];   // obiekty planszy bieżącego etapu (niszczone przy zmianie etapu)
+    this.build();
+  }
+
+  // Buduje planszę bieżącego etapu (LEVEL z config.js): tło, kurnik, karcer, okluzory, kolizje.
+  build() {
+    const L = this.game.layers;
+    const T = this.game.assets.textures;
+    for (const o of this.parts) o.destroy({ children: true });
+    this.parts = [];
+    this.levelName = LEVEL.name;
+
+    // tło
+    const bgTex = T[LEVEL.bg] || T.bg;
+    this.bg = new PIXI.Sprite(bgTex);
+    this.bg.width = WORLD_W; this.bg.height = WORLD_H;
+    this.bg.zIndex = -100000;
+    L.world.addChild(this.bg);
+    this.parts.push(this.bg);
 
     // budynki
-    this.coop = this._building(T.coop, COOP.x, COOP.y, SIZES.coop);
-    this.solitary = this._building(T.solitary, SOLITARY.x, SOLITARY.y, SIZES.solitary);
+    this.coop = COOP.x != null ? this._building(T.coop, COOP.x, COOP.y, SIZES.coop) : null;
+    if (this.coop) this.parts.push(this.coop);
+    this.solitary = this._building(T.solitary_open || T.solitary, SOLITARY.x, SOLITARY.y, SIZES.solitary);
+    this.parts.push(this.solitary);
     this.solitaryBase = { x: SOLITARY.x, y: SOLITARY.y };
+    this.solitaryClosed = false;
 
     // okluzory: kopia tła przycięta wielokątem i sortowana po Y
     this.occluders = [];
     for (const o of OCCLUDERS) {
       const c = new PIXI.Container();
-      const s = new PIXI.Sprite(T.bg);
+      const s = new PIXI.Sprite(bgTex);
       s.width = WORLD_W; s.height = WORLD_H;
       const m = new PIXI.Graphics();
       m.beginFill(0xffffff).drawPolygon(o.poly.flat()).endFill();
@@ -49,12 +64,25 @@ export class World {
       c.zIndex = o.front ? 90000 : o.baseY;
       L.world.addChild(c);
       this.occluders.push(c);
+      this.parts.push(c);
     }
 
     this.obstacles = OBSTACLES.slice();
     this.obstacles.push({ name: 'karcer', type: 'rect', ...SOLITARY.collider, blocksSight: true });
 
     if (/[?&]debug=1/.test(location.search)) this._debugDraw();
+  }
+
+  // karcer: zamknięty (kogut w środku) / otwarty (pusty) – ta sama skala i kotwica
+  setSolitaryClosed(closed) {
+    if (closed === this.solitaryClosed) return;
+    this.solitaryClosed = closed;
+    const T = this.game.assets.textures;
+    const tex = closed ? T.solitary : (T.solitary_open || T.solitary);
+    const s = this.solitary;
+    s.texture = tex;
+    s.baseScale = SIZES.solitary / tex.height;
+    s.scale.set(s.baseScale);
   }
 
   _building(tex, x, y, h) {
@@ -150,6 +178,7 @@ export class World {
     }
     for (const o of OCCLUDERS) g.lineStyle(2, 0x00ffff).drawPolygon(o.poly.flat());
     this.game.layers.world.addChild(g);
+    this.parts.push(g);
   }
 }
 

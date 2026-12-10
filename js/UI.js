@@ -43,6 +43,8 @@ export class UI {
       musicBtn: this.$('#musicBtn'),
       howtoPlay: this.$('#howtoPlay'),
       howtoBack: this.$('#howtoBack'),
+      stage: this.$('#stageclear'),
+      nextStage: this.$('#nextStageBtn'),
     };
     this._lives = -1;
 
@@ -52,6 +54,7 @@ export class UI {
     click(this.el.play, () => { this.enterFullscreen(); game.start(); });
     click(this.el.restart, () => { this.enterFullscreen(); game.start(); });
     click(this.el.howtoPlay, () => { this.enterFullscreen(); game.start(); });
+    click(this.el.nextStage, () => { this.enterFullscreen(); game.nextStage(); });
     click(this.el.howtoBtn, () => { game.sound.unlock(); game.sound.play('click'); this.screen('howto'); });
     click(this.el.musicBtn, () => { game.sound.unlock(); this.showMusic(game.sound.toggleMusic()); });
     click(this.el.howtoBack, () => { game.sound.play('click'); this.screen('menu'); });
@@ -143,6 +146,7 @@ export class UI {
     this.el.howto.classList.toggle('hidden', name !== 'howto');
     if (name === 'howto') this.howtoTab('keys');
     this.el.over.classList.toggle('hidden', name !== 'over');
+    this.el.stage.classList.toggle('hidden', name !== 'stage');
     this.el.pause.classList.toggle('hidden', name !== 'pause');
     const playing = name === 'play' || name === 'pause';
     this.el.hud.classList.toggle('hidden', !playing);
@@ -164,7 +168,9 @@ export class UI {
     this.el.score.textContent = g.score;
     this.el.hens.textContent = g.stats.hens;
     this.el.chicks.textContent = g.stats.chicks;
-    this.el.wave.textContent = 'FALA ' + g.wave;
+    // etap z celem: postęp (np. "ETAP 1 · 🐔 2/3"); etap bez końca: fale
+    const goal = g.level.goalHens;
+    this.el.wave.textContent = goal ? `${g.level.name} · 🐔 ${Math.min(goal, g.stageHens)}/${goal}` : `${g.level.name} · FALA ${g.wave}`;
     if (this._lives !== g.lives) {
       // pełna przebudowa tylko na starcie gry; utratę życia animuje breakHeart()
       if (this._lives === -1 || g.lives > this._lives) {
@@ -223,12 +229,21 @@ export class UI {
     setTimeout(() => d.remove(), 2300);
   }
 
+  // plansza "ETAP UKOŃCZONY" z zapowiedzią następnego etapu
+  stageClear(g, cur, next) {
+    this.$('#stageTitle').textContent = cur.name + ' UKOŃCZONY!';
+    this.$('#stageStats').innerHTML = `Punkty: <b>${g.score}</b> &nbsp; 🐔 kury: <b>${g.stats.hens}</b> &nbsp; 🐣 kurczaki: <b>${g.stats.chicks}</b>`;
+    this.$('#stageNextName').textContent = next.name;
+    this.$('#stageNextInfo').textContent = next.intro;
+    this.screen('stage');
+  }
+
   gameOver(g, best, isRecord) {
     this.el.overScore.textContent = g.score;
     this.el.overStats.innerHTML =
       `🐔 Zapłodnione kury: <b>${g.stats.hens}</b><br>🐣 Wyklute kurczaki: <b>${g.stats.chicks}</b><br>` +
       `🦊 Przegonione lisy: <b>${g.stats.foxes || 0}</b> &nbsp; porwane kury: <b>${g.stats.lost || 0}</b><br>` +
-      `🔒 Odsiadki w karcerze: <b>${g.stats.jailed}</b><br>🌊 Fala: <b>${g.wave}</b>`;
+      `🔒 Odsiadki w karcerze: <b>${g.stats.jailed}</b><br>🏁 ${g.levelName}${g.levelIdx > 0 ? ' · fala ' + g.wave : ''}`;
     this.el.best.textContent = isRecord ? '🏆 NOWY REKORD!' : 'Rekord: ' + best;
     this.screen('over');
   }

@@ -1,6 +1,6 @@
 // Gospodarz: obchód wybiegu, sypanie ziarna, stożek wzroku, pościg, karcer.
 import { Entity } from './Entity.js';
-import { SIZES, TUNING, FARMER_GATE, FARMER_WAYPOINTS, SOLITARY, ANIM, depthScale } from './config.js';
+import { SIZES, TUNING, FARMER_GATE, FARMER_WAYPOINTS, SOLITARY, ANIM, LEVEL, depthScale } from './config.js';
 
 const PIXI = window.PIXI;
 const DEG = Math.PI / 180;
@@ -30,7 +30,7 @@ export class Farmer extends Entity {
     this.useFrames(game.assets.frameSet(ANIM.farmer, 'farmer', SIZES.farmer));
     this.state = 'away';
     this.timer = 0;
-    this.awayFor = 12;         // pierwsze wejście po kilkunastu sekundach
+    this.awayFor = 12 * LEVEL.vigilance.every; // pierwsze wejście po kilkunastu sekundach (na etapie 2 szybciej)
     this.stayFor = 0;
     this.lookA = Math.PI / 2;
     this.onField = false;
@@ -64,8 +64,10 @@ export class Farmer extends Entity {
     }
   }
 
-  get viewDist() { return TUNING.farmerViewDist + (this.game.wave - 1) * 12; }
-  get viewHalf() { return (TUNING.farmerViewAngle + (this.game.wave - 1) * 3) * DEG / 2; }
+  // czujność zależy od etapu (LEVEL.vigilance) i fali
+  get vig() { return LEVEL.vigilance; }
+  get viewDist() { return TUNING.farmerViewDist * this.vig.view + (this.game.wave - 1) * 12; }
+  get viewHalf() { return (TUNING.farmerViewAngle + this.vig.angle + (this.game.wave - 1) * 3) * DEG / 2; }
   get walkSpeed() { return TUNING.farmerWalk * (1 + (this.game.wave - 1) * 0.04); }
   get runSpeed() { return Math.min(TUNING.playerSpeed * 0.97, TUNING.farmerRun * (1 + (this.game.wave - 1) * 0.03)); }
 
@@ -90,7 +92,7 @@ export class Farmer extends Entity {
     this.root.visible = true;
     this.onField = true;
     this.x = FARMER_GATE.x; this.y = FARMER_GATE.y - 55;
-    this.stayFor = TUNING.farmerStay[0] + Math.random() * (TUNING.farmerStay[1] - TUNING.farmerStay[0]);
+    this.stayFor = (TUNING.farmerStay[0] + Math.random() * (TUNING.farmerStay[1] - TUNING.farmerStay[0])) * this.vig.stay;
     this.game.ui.toast('Gospodarz idzie!', 'danger');
     this.game.sound.play('grumble');
     this.icon(null);
@@ -157,7 +159,7 @@ export class Farmer extends Entity {
         // złapany!
         if (p.state === 'free' && p.invuln <= 0 && !p.airborne && this.distTo(p) < TUNING.catchDist) { this.catchPlayer(); break; }
         if (p.state === 'action' && p.invuln <= 0 && this.distTo(p) < TUNING.catchDist) { g.abortAction(); this.catchPlayer(); break; }
-        if (this.chaseT > TUNING.chaseMax || this.lostT > TUNING.chaseLoseSight || p.state === 'jail') this.calmDown();
+        if (this.chaseT > TUNING.chaseMax + this.vig.chase || this.lostT > TUNING.chaseLoseSight + this.vig.lose || p.state === 'jail') this.calmDown();
         const t = g.time;
         animOpts = { override: (hop, sx, sy, rot) => ({ hop: hop * 1.6, rot: rot + Math.sin(t * 16) * 0.12 }) };
         break;
@@ -311,7 +313,7 @@ export class Farmer extends Entity {
     this.root.visible = false;
     this.cone.clear();
     const w = this.game.wave;
-    const k = Math.pow(0.9, w - 1);
+    const k = Math.pow(0.9, w - 1) * this.vig.every;
     this.awayFor = (TUNING.farmerEvery[0] + Math.random() * (TUNING.farmerEvery[1] - TUNING.farmerEvery[0])) * k;
   }
 }

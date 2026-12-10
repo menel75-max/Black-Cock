@@ -103,7 +103,11 @@
                 <li><b>+25</b> za każdego wyklutego kurczaka</li>
                 <li><b>+15</b> za złapanie biegającego kurczaka</li>
                 <li><b>+50</b> za przegonienie lisa</li>
-                <li>Co <b>400</b> pkt nowa fala: gospodarz czujniejszy, a na podwórku przybywa gniazd</li>
+              </ul>
+              <h3>ETAPY</h3>
+              <ul class="points">
+                <li><b>Etap 1</b> – obsłuż <b>3 kury</b>, a przejdziesz dalej. Lisa jeszcze nie ma.</li>
+                <li><b>Etap 2</b> – nowe podwórko ze stodołą: pojawia się <b>lis</b>, a gospodarz od razu jest czujniejszy. Co <b>400</b> pkt nowa fala.</li>
               </ul>
               <button class="nextTab tabBtn" data-tab="rules">ZASADY GRY ▶</button>
             </section>
@@ -116,7 +120,7 @@
                 <li><img data-asset="rooster_crow" alt=""><span><b>KUKURYKU!</b> Kury w pobliżu patrzą na koguta z zachwytem: te w drodze biegną szybciej do gniazda przy nim, a te na gniazdach dłużej czekają. Przycisk odnawia się po 15&nbsp;s. Uwaga – gospodarz też słyszy pianie i przyjdzie sprawdzić!</span></li>
                 <li><img data-asset="farmer_front" alt=""><span><b>Gospodarz</b> patroluje podwórko. Jeśli w jego polu widzenia przyłapie cię na grzmotaniu, rusza w pościg. Chowaj się za stogiem siana i taczką. Złapany kogut trafia do <b>karceru</b>.</span></li>
                 <li><img data-asset="rooster_fly" alt=""><span><b>SKOK</b> – kogut przeskakuje niskie przeszkody: taczkę, koryta, balie i kamienie. W locie gospodarz go nie złapie, więc skok pomaga też uciec z pościgu.</span></li>
-                <li><img data-asset="fox_sneak" alt=""><span><b>Lis</b> zakrada się zza płotu, gdy gospodarza nie ma w obejściu, i porywa kury siedzące na gniazdach. Podbiegnij do niego i zapiej <b>KUKURYKU</b> – lis ucieknie, a porwana kura wróci do kurnika. Gdy wraca gospodarz, lis też zmyka.</span></li>
+                <li><img data-asset="fox_sneak" alt=""><span><b>Lis</b> (od etapu 2) zakrada się zza płotu, gdy gospodarza nie ma w obejściu, i porywa kury siedzące na gniazdach. Podbiegnij do niego i zapiej <b>KUKURYKU</b> – lis ucieknie, a porwana kura wróci do kurnika. Gdy wraca gospodarz, lis też zmyka.</span></li>
                 <li><span class="hIco">❤</span><span>Masz <b>3 serduszka</b> (u góry ekranu). Serduszko pęka, gdy kogut trafi do <b>karceru</b> albo gdy <b>lis ucieknie z kurą</b> za płot. Gdy pękną wszystkie trzy – koniec gry.</span></li>
               </ol>
             </div>
@@ -130,6 +134,19 @@
         <div class="panel">
           <h2>PAUZA</h2>
           <button id="resumeBtn" class="comicBtn">GRAMY DALEJ</button>
+        </div>
+      </div>
+
+      <!-- Koniec etapu -->
+      <div id="stageclear" class="screen dim hidden">
+        <div class="panel stagePanel">
+          <h2 id="stageTitle">ETAP 1 UKOŃCZONY!</h2>
+          <p id="stageStats"></p>
+          <div class="stageNext">
+            <img data-asset="fox_sneak" alt="">
+            <div><b id="stageNextName">ETAP 2</b><br><span id="stageNextInfo"></span></div>
+          </div>
+          <button id="nextStageBtn" class="comicBtn">DALEJ ▶</button>
         </div>
       </div>
 

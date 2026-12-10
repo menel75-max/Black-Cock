@@ -2,7 +2,7 @@
 // kury siedzącej na gnieździe, porywa ją w pysku i ucieka z nią za płot.
 // KUKURYKU koguta z bliska przegania lisa (puszcza kurę, jeśli ją niesie).
 import { Entity } from './Entity.js';
-import { SIZES, TUNING, ANIM, FOX_GATES, depthScale } from './config.js';
+import { SIZES, TUNING, ANIM, FOX_GATES, LEVEL, depthScale } from './config.js';
 
 const PIXI = window.PIXI;
 const rand = (a, b) => a + Math.random() * (b - a);
@@ -81,6 +81,8 @@ export class Fox extends Entity {
       this.z = 0; this.arc = null; this.squashKick = 1;
       this.game.fx.dust(this.x, this.y, 5);
       this.state = A.next; this.timer = 0;
+      // po skoku na podwórko: chwila przyziemienia na łapach
+      if (A.next === 'stalk') { this.state = 'touch'; this.mode = 'touch'; }
     }
     return k;
   }
@@ -92,11 +94,12 @@ export class Fox extends Entity {
     let anim = {};
 
     // gospodarz wraca na podwórko – lis zmyka
-    if (g.farmer && g.farmer.onField && ['stalk', 'pounce', 'grab', 'escape'].includes(this.state) && !this.scared) this.scare('farmer');
+    if (g.farmer && g.farmer.onField && ['touch', 'stalk', 'pounce', 'grab', 'escape'].includes(this.state) && !this.scared) this.scare('farmer');
 
     switch (this.state) {
       case 'away': {
         this.root.visible = false;
+        if (!LEVEL.fox) return; // na tym etapie lisa jeszcze nie ma
         const f = g.farmer;
         // przychodzi tylko pod nieobecność gospodarza i gdy jest kura na gnieździe
         if (this.timer > this.awayFor && f && f.state === 'away' && f.awayFor - f.timer > 7 && this._nestHens().length) this.enter();
@@ -118,6 +121,13 @@ export class Fox extends Entity {
         else if (this.state === 'grab') this.grab();
         else if (this.state === 'exit') this.mode = 'run';
         anim = { speed: 0, override: () => ({ hop: 0, rot: (this.arc ? (this.arc.t / this.arc.dur - 0.5) : 0) * 0.4 * this.facing }) };
+        break;
+      }
+      case 'touch': {
+        this.mode = 'touch';
+        anim = { speed: 0, override: () => ({ hop: 0, rot: 0 }) };
+        if (this.scared) { this.state = 'escape'; break; }
+        if (this.timer > 0.35) { this.state = 'stalk'; this.timer = 0; }
         break;
       }
       case 'stalk': {
@@ -236,7 +246,7 @@ export class Fox extends Entity {
     this.scared = true;
     this.squashKick = 1;
     g.sound.play('foxYip', { queue: true });
-    if (this.state === 'stalk' || this.state === 'grab' || this.state === 'escape') {
+    if (['touch', 'stalk', 'grab', 'escape'].includes(this.state)) {
       if (this.prey) this.dropPrey();
       this.state = 'escape'; this.timer = 0;
     }
