@@ -42,6 +42,8 @@ export class Game {
     this.scene.addChild(this.layers.world, this.layers.top, this.layers.ui);
 
     this.sound = new SoundManager();
+    this.sound.initMusic();
+    this.sound.playMusic(); // próba autoodtwarzania; jeśli zablokowane – ruszy przy pierwszym dotknięciu
     this.input = new Input();
     this.ui = new UI(root, this);
 
@@ -84,6 +86,7 @@ export class Game {
     this.clearEntities();
     this.state = 'menu';
     this.ui.screen('menu');
+    if (this.sound) this.sound.playMusic();
     this.root.classList.remove('chase');
   }
 
@@ -108,6 +111,7 @@ export class Game {
 
   start() {
     this.sound.unlock();
+    this.sound.fadeOutMusic();
     this.sound.play('click');
     this.clearEntities();
     this.score = 0;

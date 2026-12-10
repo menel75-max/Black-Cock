@@ -3,7 +3,7 @@
 // Głosy zwierząt (VOICE_SOUNDS) grają na jednym kanale: nigdy na siebie nie nachodzą,
 // pierwszy włączony wybrzmiewa do końca, a kolejne w tym czasie są pomijane
 // (pianie z opcją queue czeka na swoją kolej).
-import { SFX_FILES, VOICE_SOUNDS } from './config.js';
+import { SFX_FILES, VOICE_SOUNDS, MUSIC } from './config.js';
 
 export class SoundManager {
   constructor() {
@@ -32,11 +32,82 @@ export class SoundManager {
       this._loadFiles();
     }
     if (this.ctx.state === 'suspended') this.ctx.resume();
+    this._attachMusic();
+  }
+
+  // ---------------------------------------------------------- muzyka (ekran tytułowy)
+  // Element <audio> z pętlą. Po pierwszym geście podpinamy go do Web Audio, żeby
+  // wyciszanie działało też na iPhonie (tam audio.volume jest tylko do odczytu).
+  initMusic() {
+    if (!MUSIC.file || this.music) return;
+    const a = this.music = new Audio(MUSIC.file);
+    a.loop = true;
+    a.preload = 'auto';
+    a.volume = MUSIC.volume;
+    this.musicWanted = false;
+    // przeglądarki blokują autoodtwarzanie – startujemy przy pierwszym dotknięciu/klawiszu
+    const retry = () => { if (this.musicWanted && a.paused) this._playMusicEl(); };
+    for (const ev of ['pointerdown', 'keydown', 'touchend']) window.addEventListener(ev, retry, true);
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) a.pause();
+      else if (this.musicWanted) this._playMusicEl();
+    });
+  }
+
+  _attachMusic() {
+    if (!this.ctx || !this.music || this.musicGain) return;
+    try {
+      const src = this.ctx.createMediaElementSource(this.music);
+      this.musicGain = this.ctx.createGain();
+      this.musicGain.gain.value = this.musicWanted ? 1 : 0;
+      this.music.volume = MUSIC.volume;
+      src.connect(this.musicGain).connect(this.ctx.destination);
+    } catch (e) { this.musicGain = null; }
+  }
+
+  _playMusicEl() {
+    const pr = this.music.play();
+    if (pr && pr.catch) pr.catch(() => { /* czeka na gest użytkownika */ });
+  }
+
+  playMusic() {
+    if (!this.music) return;
+    this.musicWanted = true;
+    clearInterval(this._fadeIv); clearTimeout(this._fadeTo);
+    if (this.musicGain) {
+      const g = this.musicGain.gain, t = this.ctx.currentTime;
+      g.cancelScheduledValues(t); g.setValueAtTime(1, t);
+    }
+    this.music.volume = MUSIC.volume;
+    this.music.muted = this.muted;
+    if (this.music.paused) this._playMusicEl();
+  }
+
+  // stopniowe wyciszenie i zatrzymanie (start gry)
+  fadeOutMusic(sec = MUSIC.fadeOut) {
+    const a = this.music;
+    if (!a) return;
+    this.musicWanted = false;
+    clearInterval(this._fadeIv); clearTimeout(this._fadeTo);
+    if (a.paused) return;
+    if (this.musicGain) {
+      const g = this.musicGain.gain, t = this.ctx.currentTime;
+      g.cancelScheduledValues(t); g.setValueAtTime(g.value, t); g.linearRampToValueAtTime(0, t + sec);
+    } else {
+      const v0 = a.volume, t0 = performance.now();
+      this._fadeIv = setInterval(() => {
+        const k = Math.min(1, (performance.now() - t0) / (sec * 1000));
+        a.volume = v0 * (1 - k);
+        if (k >= 1) clearInterval(this._fadeIv);
+      }, 50);
+    }
+    this._fadeTo = setTimeout(() => { if (!this.musicWanted) { a.pause(); a.currentTime = 0; } }, sec * 1000 + 80);
   }
 
   toggleMute() {
     this.muted = !this.muted;
     if (this.master) this.master.gain.value = this.muted ? 0 : 0.55;
+    if (this.music) this.music.muted = this.muted;
     return this.muted;
   }
 

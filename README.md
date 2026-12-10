@@ -113,6 +113,8 @@ Rodzaje kur (klatki, szansa pojawienia się, grafika na gnieździe) są w `HEN_T
 
 ## Dźwięki
 
+**Muzyka:** `assets/music/czarny_kogut.mp3` gra w pętli na ekranie tytułowym i na planszy instrukcji, a po kliknięciu GRAJ płynnie się wycisza (ok. 2,5 s). Po powrocie do menu zaczyna grać od nowa. Przeglądarki zwykle blokują dźwięk przed pierwszą interakcją, więc jeśli nie ruszy sama po załadowaniu, włączy się przy pierwszym dotknięciu lub klawiszu. Plik, głośność i czas wyciszania są w `MUSIC` w `config.js`.
+
 Głosy zwierząt to pliki w `assets/sfx/`:
 
 | Plik | Kiedy |
