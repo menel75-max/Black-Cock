@@ -1,6 +1,9 @@
 // Interfejs w DOM nałożony na canvas: HUD, joystick, przycisk akcji, ekrany.
 import { LYRICS } from './lyrics.js';
 
+// karaoke: o ile sekund po pierwszym słowie następnego wiersza przewijać tekst
+const KARAOKE_HOLD = 0.15;
+
 export class UI {
   constructor(root, game) {
     this.root = root;
@@ -139,27 +142,29 @@ export class UI {
     const box = this.el.karaoke, snd = this.game.sound, m = snd && snd.music;
     const on = !!(m && snd.musicEnabled && snd.musicWanted && !m.paused && !this.el.splash.classList.contains('hidden'));
     const t = on ? m.currentTime : -1;
-    // bieżący wiersz: od 0,6 s przed pierwszym słowem do 1,2 s po ostatnim (dłuższe przerwy – pusto)
+    const start = (i) => LYRICS[i][0][1], end = (i) => LYRICS[i][LYRICS[i].length - 1][2];
+    // bieżący (środkowy) wiersz zmienia się dopiero chwilę PO pierwszym słowie następnego,
+    // więc końcówka wiersza zostaje podświetlona do końca; przed wierszem po przerwie pokazuje się 0,6 s wcześniej
     let idx = -1;
     if (on) {
-      for (let i = 0; i < LYRICS.length; i++) {
-        const l = LYRICS[i], a = l[0][1], b = l[l.length - 1][2];
-        if (t >= a - 0.6 && t <= b + 1.2) idx = i;
-        if (a - 0.6 > t) break;
-      }
+      for (let i = 0; i < LYRICS.length; i++) if (t >= start(i) + KARAOKE_HOLD) idx = i;
+      const nx = idx + 1;
+      if (idx >= 0 && t > end(idx) + 1.2) idx = -1; // długa przerwa po wierszu
+      if (idx < 0 && nx < LYRICS.length && t >= start(nx) - 0.6) idx = nx; // zapowiedź po przerwie
     }
     box.classList.toggle('show', idx >= 0);
     if (idx < 0) return;
     if (idx !== this._kIdx) {
       this._kIdx = idx;
-      const cur = LYRICS[idx], nx = LYRICS[idx + 1];
-      // następny wiersz jako zapowiedź, jeśli zaczyna się niedługo po bieżącym
-      const showNext = nx && nx[0][1] - cur[cur.length - 1][2] < 3;
-      this._kFill(this._kRows[0], cur);
-      this._kFill(this._kRows[1], showNext ? nx : null);
+      // trzy wiersze: poprzedni (już zaśpiewany), bieżący (podświetlany), następny – sąsiednie tylko bez długiej przerwy
+      const prev = idx > 0 && start(idx) - end(idx - 1) < 3 ? LYRICS[idx - 1] : null;
+      const next = idx + 1 < LYRICS.length && start(idx + 1) - end(idx) < 3 ? LYRICS[idx + 1] : null;
+      this._kFill(this._kRows[0], prev);
+      this._kFill(this._kRows[1], LYRICS[idx]);
+      this._kFill(this._kRows[2], next);
       box.classList.remove('swap'); void box.offsetWidth; box.classList.add('swap');
     }
-    for (const w of this._kRows[0]._words) {
+    for (const w of this._kRows[1]._words) {
       const k = Math.max(0, Math.min(1, (t - w.t0) / Math.max(0.05, w.t1 - w.t0)));
       if (Math.abs(k - w.k) > 0.004) { w.k = k; w.hl.style.clipPath = `inset(-20% ${((1 - k) * 100).toFixed(1)}% -20% -5%)`; }
     }

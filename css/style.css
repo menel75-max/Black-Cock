@@ -267,12 +267,13 @@ kbd { display: inline-block; min-width: 1.6em; text-align: center; font-family: 
   border-radius: calc(var(--u) * 1.4); background: rgba(20,10,0,.45); }
 #karaoke.show { opacity: 1; }
 #karaoke .kLine { font-size: calc(var(--u) * 2.8); line-height: 1.2; letter-spacing: 2px; color: #fff; text-shadow: var(--outline), 0 calc(var(--u) * .3) 0 rgba(0,0,0,.5); min-height: 1.2em; }
-#karaoke .kLine.next { font-size: calc(var(--u) * 2.2); color: #e8e0d0; opacity: .75; }
-#karaoke.swap .kLine:first-child { animation: kIn .25s ease-out; }
-@keyframes kIn { from { transform: translateY(35%); opacity: .3; } }
+#karaoke .kLine.side { font-size: calc(var(--u) * 2.1); color: #e8e0d0; opacity: .7; }
+#karaoke .kLine.side:empty { min-height: 1.2em; }
+#karaoke.swap .kLine { animation: kIn .3s ease-out; }
+@keyframes kIn { from { transform: translateY(55%); } }
 #karaoke .kW { position: relative; display: inline-block; }
 #karaoke .kHl { position: absolute; left: 0; top: 0; color: #ffd21f; clip-path: inset(-20% 100% -20% -5%); white-space: nowrap; }
-.kLine.next .kHl { display: none; }
+.kLine.side .kHl { display: none; }
 
 /* zwykły tekst (Arial) bez rozstrzelenia liter z nagłówków */
 .howtoBody, .panel p, .help, .note, kbd { letter-spacing: normal; }
