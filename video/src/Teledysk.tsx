@@ -420,36 +420,56 @@ const EndCard: React.FC<SceneProps> = ({ dur }) => {
   );
 };
 
-// ---------- karaoke (ten sam tekst i czasy co w grze)
+// ---------- karaoke (ten sam tekst, czasy i zasady co na ekranie tytułowym gry):
+// trzy linijki, podświetlany środkowy wiersz; przewija się 0,15 s po pierwszym słowie następnego wiersza
+const KARAOKE_HOLD = 0.15;
+const lStart = (i: number) => LINES[i][0][1];
+const lEnd = (i: number) => LINES[i][LINES[i].length - 1][2];
+const karaokeIndex = (T: number) => {
+  let idx = -1;
+  for (let i = 0; i < LINES.length; i++) if (T >= lStart(i) + KARAOKE_HOLD) idx = i;
+  const nx = idx + 1;
+  if (idx >= 0 && T > lEnd(idx) + 1.2) idx = -1;
+  if (idx < 0 && nx < LINES.length && T >= lStart(nx) - 0.6) idx = nx;
+  return idx;
+};
+
 const Karaoke: React.FC = () => {
   const T = useSec();
-  let idx = -1;
-  for (let i = 0; i < LINES.length; i++) {
-    const l = LINES[i];
-    if (T >= l[0][1] - 0.6 && T <= l[l.length - 1][2] + 1.2) idx = i;
-    if (l[0][1] - 0.6 > T) break;
-  }
-  if (idx < 0) return null;
-  const cur = LINES[idx], nx = LINES[idx + 1];
-  const showNext = nx && nx[0][1] - cur[cur.length - 1][2] < 3;
-  const a = cur[0][1] - 0.6, b = cur[cur.length - 1][2] + 1.2;
-  const o = Math.min(clamp01((T - a) / 0.25), clamp01((b - T) / 0.25), 1);
-  const outline = { WebkitTextStroke: '9px #000', paintOrder: 'stroke fill' } as React.CSSProperties;
+  const idx = karaokeIndex(T);
+  // płynne pojawianie się/znikanie bloku
+  const visible = (x: number) => karaokeIndex(x) >= 0 ? 1 : 0;
+  const o = (visible(T) + visible(T - 0.1) + visible(T - 0.2) + visible(T + 0.1) + visible(T + 0.2)) / 5;
+  if (idx < 0 && o === 0) return null;
+  const i = idx >= 0 ? idx : Math.max(0, karaokeIndex(T - 0.25), karaokeIndex(T + 0.25));
+  // czas od zmiany wiersza (animacja przewinięcia)
+  let since = 99;
+  for (let k = 0; k < 10; k++) { if (karaokeIndex(T - k / FPS) !== idx) { since = k / FPS; break; } }
+  const slide = since < 0.3 ? (1 - Easing.out(Easing.cubic)(since / 0.3)) * 40 : 0;
+  const prev = i > 0 && lStart(i) - lEnd(i - 1) < 3 ? LINES[i - 1] : null;
+  const next = i + 1 < LINES.length && lStart(i + 1) - lEnd(i) < 3 ? LINES[i + 1] : null;
+  const outline = (px: number) => ({ WebkitTextStroke: `${px}px #000`, paintOrder: 'stroke fill' } as React.CSSProperties);
+  const side = (line: Word[] | null) => (
+    <div style={{ fontSize: 46, lineHeight: 1.2, minHeight: '1.2em', color: '#e8e0d0', opacity: 0.75, ...outline(6) }}>{line ? line.map((w) => w[0]).join(' ') : ''}</div>
+  );
   return (
-    <div style={{ position: 'absolute', left: 0, right: 0, bottom: 40, display: 'flex', justifyContent: 'center', opacity: o }}>
-      <div style={{ maxWidth: 1760, padding: '14px 40px', borderRadius: 30, background: 'rgba(20,10,0,.55)', textAlign: 'center', fontFamily: 'Bangers', letterSpacing: 3 }}>
-        <div style={{ fontSize: 72, lineHeight: 1.15 }}>
-          {cur.map(([w, t0, t1], i) => {
-            const k = clamp01((T - t0) / Math.max(0.05, t1 - t0));
-            return (
-              <span key={i} style={{ position: 'relative', display: 'inline-block', marginRight: 18 }}>
-                <span style={{ color: '#fff', ...outline }}>{w}</span>
-                <span style={{ position: 'absolute', left: 0, top: 0, color: '#ffd21f', whiteSpace: 'nowrap', clipPath: `inset(-20% ${(1 - k) * 100}% -20% -5%)`, ...outline }}>{w}</span>
-              </span>
-            );
-          })}
+    <div style={{ position: 'absolute', left: 0, right: 0, bottom: 34, display: 'flex', justifyContent: 'center', opacity: o }}>
+      <div style={{ maxWidth: 1780, padding: '12px 44px', borderRadius: 30, background: 'rgba(20,10,0,.55)', textAlign: 'center', fontFamily: 'Bangers', letterSpacing: 3, overflow: 'hidden' }}>
+        <div style={{ transform: `translateY(${slide}px)` }}>
+          {side(prev)}
+          <div style={{ fontSize: 72, lineHeight: 1.15 }}>
+            {LINES[i].map(([w, t0, t1], j) => {
+              const k = clamp01((T - t0) / Math.max(0.05, t1 - t0));
+              return (
+                <span key={j} style={{ position: 'relative', display: 'inline-block', marginRight: 18 }}>
+                  <span style={{ color: '#fff', ...outline(9) }}>{w}</span>
+                  <span style={{ position: 'absolute', left: 0, top: 0, color: '#ffd21f', whiteSpace: 'nowrap', clipPath: `inset(-20% ${(1 - k) * 100}% -20% -5%)`, ...outline(9) }}>{w}</span>
+                </span>
+              );
+            })}
+          </div>
+          {side(next)}
         </div>
-        {showNext && <div style={{ fontSize: 46, color: '#e8e0d0', opacity: 0.8, WebkitTextStroke: '6px #000', paintOrder: 'stroke fill' }}>{nx.map((w) => w[0]).join(' ')}</div>}
       </div>
     </div>
   );
