@@ -63,7 +63,7 @@ export class SoundManager {
     a.preload = 'auto';
     a.volume = MUSIC.volume;
     this.musicWanted = false;
-    try { this.musicEnabled = localStorage.getItem('blackcock_music') !== '0'; } catch (e) { this.musicEnabled = true; }
+    this.musicEnabled = false; // na starcie zawsze WYŁ. – gracz włącza przyciskiem MUZYKA
     // przeglądarki blokują autoodtwarzanie – startujemy przy pierwszym dotknięciu/klawiszu
     const retry = () => { if (this.musicWanted && this.musicEnabled && a.paused) this._playMusicEl(); };
     for (const ev of ['pointerdown', 'keydown', 'touchend']) window.addEventListener(ev, retry, true);
@@ -107,11 +107,10 @@ export class SoundManager {
     else if (!this.musicEnabled && !this.music.paused) this.music.pause(); // koniec bezgłośnego podtrzymania
   }
 
-  // przycisk MUZYKA na ekranie tytułowym (wybór zapamiętywany)
+  // przycisk MUZYKA na ekranie tytułowym
   toggleMusic() {
     if (!this.music) return false;
     this.musicEnabled = !this.musicEnabled;
-    try { localStorage.setItem('blackcock_music', this.musicEnabled ? '1' : '0'); } catch (e) { /* brak storage */ }
     if (this.musicEnabled) { if (this.musicWanted) this.playMusic(this.musicLevel ?? 1); }
     else if (!this.musicKeepAlive) this.music.pause();
     return this.musicEnabled;
