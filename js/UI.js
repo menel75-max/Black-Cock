@@ -1,4 +1,6 @@
 // Interfejs w DOM nałożony na canvas: HUD, joystick, przycisk akcji, ekrany.
+import { LYRICS } from './lyrics.js';
+
 export class UI {
   constructor(root, game) {
     this.root = root;
@@ -56,6 +58,7 @@ export class UI {
     click(this.el.howtoPlay, () => { this.enterFullscreen(); game.start(); });
     click(this.el.nextStage, () => { this.enterFullscreen(); game.nextStage(); });
     click(this.el.howtoBtn, () => { game.sound.unlock(); game.sound.play('click'); this.screen('howto'); });
+    this._initKaraoke();
     click(this.el.musicBtn, () => { game.sound.unlock(); this.showMusic(game.sound.toggleMusic()); });
     click(this.el.howtoBack, () => { game.sound.play('click'); this.screen('menu'); });
     // zakładki instrukcji: STEROWANIE / ZASADY (każda mieści się na ekranie bez przewijania)
@@ -100,6 +103,66 @@ export class UI {
     c.style.setProperty('--p', cd);
     const txt = cd > 0 ? String(secs) : '';
     if (this._crowTxt !== txt) { this.el.crowCd.textContent = txt; this._crowTxt = txt; }
+  }
+
+  // ---------- Karaoke na ekranie tytułowym: tekst piosenki zsynchronizowany z muzyką,
+  // śpiewane słowa wypełniają się na żółto (nakładka przycinana od lewej do prawej).
+  _initKaraoke() {
+    const box = this.el.karaoke = this.$('#karaoke');
+    if (!box || !LYRICS.length) return;
+    this._kRows = [...box.querySelectorAll('.kLine')];
+    this._kIdx = -2;
+    const tick = () => { this._karaoke(); requestAnimationFrame(tick); };
+    requestAnimationFrame(tick);
+  }
+
+  _kFill(row, line) {
+    row.textContent = '';
+    row._words = [];
+    if (!line) return;
+    for (const [w, t0, t1] of line) {
+      const sp = document.createElement('span');
+      sp.className = 'kW';
+      sp.textContent = w;
+      const hl = document.createElement('span');
+      hl.className = 'kHl';
+      hl.textContent = w;
+      hl.setAttribute('aria-hidden', 'true');
+      sp.appendChild(hl);
+      row.appendChild(sp);
+      row.appendChild(document.createTextNode(' '));
+      row._words.push({ hl, t0, t1, k: -1 });
+    }
+  }
+
+  _karaoke() {
+    const box = this.el.karaoke, snd = this.game.sound, m = snd && snd.music;
+    const on = !!(m && snd.musicEnabled && snd.musicWanted && !m.paused && !this.el.splash.classList.contains('hidden'));
+    const t = on ? m.currentTime : -1;
+    // bieżący wiersz: od 0,6 s przed pierwszym słowem do 1,2 s po ostatnim (dłuższe przerwy – pusto)
+    let idx = -1;
+    if (on) {
+      for (let i = 0; i < LYRICS.length; i++) {
+        const l = LYRICS[i], a = l[0][1], b = l[l.length - 1][2];
+        if (t >= a - 0.6 && t <= b + 1.2) idx = i;
+        if (a - 0.6 > t) break;
+      }
+    }
+    box.classList.toggle('show', idx >= 0);
+    if (idx < 0) return;
+    if (idx !== this._kIdx) {
+      this._kIdx = idx;
+      const cur = LYRICS[idx], nx = LYRICS[idx + 1];
+      // następny wiersz jako zapowiedź, jeśli zaczyna się niedługo po bieżącym
+      const showNext = nx && nx[0][1] - cur[cur.length - 1][2] < 3;
+      this._kFill(this._kRows[0], cur);
+      this._kFill(this._kRows[1], showNext ? nx : null);
+      box.classList.remove('swap'); void box.offsetWidth; box.classList.add('swap');
+    }
+    for (const w of this._kRows[0]._words) {
+      const k = Math.max(0, Math.min(1, (t - w.t0) / Math.max(0.05, w.t1 - w.t0)));
+      if (Math.abs(k - w.k) > 0.004) { w.k = k; w.hl.style.clipPath = `inset(-20% ${((1 - k) * 100).toFixed(1)}% -20% -5%)`; }
+    }
   }
 
   showMusic(on) {
