@@ -144,19 +144,28 @@ export const MUSIC = {
   duck: 0.25,     // na czas KUKURYKU muzyka cichnie do tej części poziomu tła
 };
 
+// Tło podwórka: ciągłe, zapętlone gdakanie spokojnych kur (z płynnym przejściem końca w początek).
+// Gra cały czas w trakcie rozgrywki; gdy odzywa się głos (pianie, gdacząca kura, lis),
+// tło łagodnie cichnie do `duck`, a potem płynnie wraca.
+export const AMBIENT = {
+  file: 'assets/sfx/hens_ambient.mp3',
+  volume: 0.75,   // głośność tła przy kilku kurach na podwórku
+  duck: 0.18,     // poziom tła (część głośności) na czas głosu
+  fadeIn: 2.0,    // sekundy narastania na starcie gry
+  fadeOut: 1.2,   // sekundy wyciszania (pauza, koniec gry, menu)
+};
+
 // Głosy zwierząt – wspólny kanał bez nakładania się. fallback = dźwięk proceduralny,
 // gdy pliku brak (count/pitch to jego parametry).
 export const VOICE_SOUNDS = {
   crow:       { fallback: 'crow', vol: 1.0 },
-  henCalm:    { fallback: 'cluck', count: 3, pitch: 1.0, vol: 0.8, idleGap: 2.5 }, // tło: tylko po chwili ciszy
+  henCalm:    { fallback: 'cluck', count: 3, pitch: 1.0, vol: 0.8, idleGap: 2.5 }, // zamiennik tła, gdy brak pliku AMBIENT
   henExcited: { fallback: 'cluck', count: 5, pitch: 1.4, vol: 0.9 },
   foxYip:     { fallback: 'yip', vol: 1 },      // szczeknięcie lisa (proceduralne)
 };
 
 export const SFX_FILES = {
   crow: 'assets/sfx/crow.mp3',                 // pianie koguta
-  henCalm: ['assets/sfx/cluck_calm1.mp3', 'assets/sfx/cluck_calm2.mp3',
-    'assets/sfx/cluck_calm3.mp3', 'assets/sfx/cluck_calm4.mp3'],   // kury chodzą spokojnie (losowy fragment)
   henExcited: 'assets/sfx/cluck_excited.mp3',  // gdacząca kura
   cluck: null,     // proceduralne gdakanie (zamiennik)
   boing: null,     // sprężyna podczas akcji

@@ -121,10 +121,10 @@ Głosy zwierząt to pliki w `assets/sfx/`:
 | Plik | Kiedy |
 |---|---|
 | `crow.mp3` | pianie koguta – tylko po wciśnięciu KUKURYKU |
-| `cluck_calm1–4.mp3` | spokojne gdakanie kur chodzących i siedzących na gniazdach (losowy fragment) |
+| `hens_ambient.mp3` | ciągłe tło podwórka: spokojnie gdaczące kury, zapętlone z płynnym przejściem końca w początek |
 | `cluck_excited.mp3` | gdacząca kura (akcja, obrażona kura, kura porwana przez lisa, złapany kogut) |
 
-Te dźwięki grają na **jednym kanale**: nigdy na siebie nie nachodzą, pierwszy włączony wybrzmiewa do końca, a kolejne w tym czasie są pomijane. Wyjątkiem jest **KUKURYKU gracza** – ma pierwszeństwo i ucina bieżące gdakanie, żeby wołanie o pomoc (np. na lisa) było zawsze słychać. Spokojne gdakanie odzywa się dopiero po chwili ciszy. Ustawienia są w `VOICE_SOUNDS` w `config.js`.
+Te dźwięki grają na **jednym kanale**: nigdy na siebie nie nachodzą, pierwszy włączony wybrzmiewa do końca, a kolejne w tym czasie są pomijane. Wyjątkiem jest **KUKURYKU gracza** – ma pierwszeństwo i ucina bieżące gdakanie, żeby wołanie o pomoc (np. na lisa) było zawsze słychać. Spokojne kury nie są osobnymi urywkami, tylko **ciągłym tłem** (`AMBIENT` w `config.js`): narasta na starcie gry, jest głośniejsze, gdy na podwórku jest więcej kur, a gdy odzywa się głos (pianie, gdacząca kura, lis), łagodnie cichnie i płynnie wraca – nic nie urywa się do zera. Ustawienia głosów są w `VOICE_SOUNDS` w `config.js`.
 
 Pozostałe efekty (sprężyna, bębenek, syrena, pomruki, tupot butów, kłódka…) są generowane proceduralnie. Każdy można podmienić plikiem, wpisując ścieżkę w `SFX_FILES` w `config.js` (można podać tablicę plików – gra losuje jeden), np.:
 

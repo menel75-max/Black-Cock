@@ -87,7 +87,7 @@ export class Game {
     this.clearEntities();
     this.state = 'menu';
     this.ui.screen('menu');
-    if (this.sound) this.sound.playMusic();
+    if (this.sound) { this.sound.stopAmbient(); this.sound.playMusic(); }
     this.root.classList.remove('chase');
   }
 
@@ -113,6 +113,7 @@ export class Game {
   start() {
     this.sound.unlock();
     this.sound.fadeOutMusic(); // w trakcie gry bez muzyki – słychać kury, lisa i pianie
+    this.sound.startAmbient(); // ciągłe tło spokojnie gdaczących kur
     this.sound.play('click');
     this.clearEntities();
     this.score = 0;
@@ -161,8 +162,8 @@ export class Game {
   }
 
   togglePause() {
-    if (this.state === 'play') { this.state = 'pause'; this.ui.screen('pause'); }
-    else if (this.state === 'pause') { this.state = 'play'; this.ui.screen('play'); this.sound.unlock(); }
+    if (this.state === 'play') { this.state = 'pause'; this.ui.screen('pause'); this.sound.stopAmbient(0.6); }
+    else if (this.state === 'pause') { this.state = 'play'; this.ui.screen('play'); this.sound.unlock(); this.sound.startAmbient(); }
   }
 
   gameOver() {
@@ -170,6 +171,7 @@ export class Game {
     this.root.classList.remove('chase');
     const rec = this.score > this.best;
     if (rec) { this.best = this.score; try { localStorage.setItem('blackcock_best', this.best); } catch (e) { /* brak storage */ } }
+    this.sound.stopAmbient(0.8);
     this.sound.play('gameover');
     this.ui.gameOver(this, this.best, rec);
   }
@@ -196,6 +198,7 @@ export class Game {
     // --- kury
     this.henT -= dt;
     const activeHens = this.hens.filter((h) => h.state !== 'leave').length;
+    this.sound.setAmbientAmount(activeHens ? Math.min(1, 0.55 + 0.15 * activeHens) : 0.35);
     const henMax = Math.min(6, TUNING.henMax + Math.floor((this.wave - 1) / 2));
     if (this.henT <= 0) {
       const k = Math.pow(0.92, this.wave - 1);

@@ -3,7 +3,7 @@
 // Głosy zwierząt (VOICE_SOUNDS) grają na jednym kanale: nigdy na siebie nie nachodzą,
 // pierwszy włączony wybrzmiewa do końca, a kolejne w tym czasie są pomijane
 // (pianie z opcją queue czeka na swoją kolej).
-import { SFX_FILES, VOICE_SOUNDS, MUSIC } from './config.js';
+import { SFX_FILES, VOICE_SOUNDS, MUSIC, AMBIENT } from './config.js';
 
 export class SoundManager {
   constructor() {
@@ -29,6 +29,8 @@ export class SoundManager {
       const comp = this.ctx.createDynamicsCompressor();
       this.master.connect(comp).connect(this.ctx.destination);
       this.noiseBuf = this._makeNoise();
+      this._initAmbient();
+      this._loadAmbient();
       this._loadFiles();
       // iOS: tryb "playback" – dźwięk gry nie znika po przełączeniu wyciszenia w telefonie
       try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) { /* brak API */ }
@@ -36,7 +38,8 @@ export class SoundManager {
       // przy każdym dotknięciu / powrocie na kartę wznawiamy kontekst audio
       const wake = () => this.resume();
       for (const ev of ['pointerdown', 'touchend', 'keydown']) window.addEventListener(ev, wake, true);
-      document.addEventListener('visibilitychange', () => { if (!document.hidden) wake(); });
+      // karta w tle: wstrzymujemy cały dźwięk (tło kur nie gra, gdy gra jest niewidoczna)
+      document.addEventListener('visibilitychange', () => { if (document.hidden) this.ctx.suspend(); else wake(); });
       this.ctx.onstatechange = () => { if (this.ctx.state !== 'running' && !document.hidden) wake(); };
     }
     this.resume();
@@ -175,6 +178,92 @@ export class SoundManager {
     return this.muted;
   }
 
+  // ---------------------------------------------------------- tło podwórka (ciągłe gdakanie)
+  // Dwa wzmacniacze po kolei: ambLevel (ile kur / start / stop) i ambDuck (przyciszanie pod głosy).
+  // Wszystkie zmiany głośności są płynne – nic nie urywa się do zera.
+  _initAmbient() {
+    const c = this.ctx;
+    this.ambLevel = c.createGain(); this.ambLevel.gain.value = 0;
+    this.ambDuck = c.createGain(); this.ambDuck.gain.value = 1;
+    this.ambLevel.connect(this.ambDuck).connect(this.master);
+    this.ambTarget = 0;
+  }
+
+  async _loadAmbient() {
+    if (!AMBIENT || !AMBIENT.file) return;
+    try {
+      const res = await fetch(AMBIENT.file);
+      if (!res.ok) throw new Error(res.status);
+      const buf = await this.ctx.decodeAudioData(await res.arrayBuffer());
+      // MP3 dokleja na początku i końcu ciszę – pętla omija ją, żeby nie było przerwy
+      const d = buf.getChannelData(0); let a = 0, b = d.length - 1;
+      while (a < b && Math.abs(d[a]) < 1e-4) a++;
+      while (b > a && Math.abs(d[b]) < 1e-4) b--;
+      this.ambBuf = buf; this.ambLoop = [a / buf.sampleRate, (b + 1) / buf.sampleRate];
+      if (this.ambWanted) this._startAmbientSrc();
+    } catch (e) { console.warn('SFX: nie udało się wczytać', AMBIENT.file); }
+  }
+
+  get ambientOn() { return !!this.ambBuf; }
+
+  _startAmbientSrc() {
+    if (this.ambSrc || !this.ambBuf) return;
+    const s = this.ambSrc = this.ctx.createBufferSource();
+    s.buffer = this.ambBuf; s.loop = true;
+    s.loopStart = this.ambLoop[0]; s.loopEnd = this.ambLoop[1];
+    s.connect(this.ambLevel);
+    // za każdym razem od innego miejsca nagrania
+    s.start(0, this.ambLoop[0] + Math.random() * (this.ambLoop[1] - this.ambLoop[0]));
+    this._rampAmb(this.ambTarget, AMBIENT.fadeIn);
+  }
+
+  _rampAmb(v, sec) {
+    const g = this.ambLevel.gain, t = this.ctx.currentTime;
+    g.cancelScheduledValues(t); g.setValueAtTime(g.value, t); g.linearRampToValueAtTime(v, t + sec);
+  }
+
+  startAmbient() {
+    if (!this.ctx || !this.ambLevel) return;
+    clearTimeout(this._ambStopTo);
+    this.ambWanted = true;
+    this.ambTarget = AMBIENT.volume * 0.6;
+    if (this.ambSrc) this._rampAmb(this.ambTarget, AMBIENT.fadeIn);
+    else this._startAmbientSrc();
+  }
+
+  stopAmbient(sec = AMBIENT.fadeOut) {
+    if (!this.ctx || !this.ambLevel) return;
+    this.ambWanted = false;
+    if (!this.ambSrc) return;
+    this._rampAmb(0, sec);
+    clearTimeout(this._ambStopTo);
+    this._ambStopTo = setTimeout(() => {
+      if (this.ambWanted || !this.ambSrc) return;
+      try { this.ambSrc.stop(); } catch (e) { /* już zatrzymane */ }
+      this.ambSrc.disconnect(); this.ambSrc = null;
+    }, sec * 1000 + 100);
+  }
+
+  // głośność tła zależna od liczby kur na podwórku (0..1), zmieniana powoli
+  setAmbientAmount(k) {
+    if (!this.ambSrc || !this.ambWanted) return;
+    const v = AMBIENT.volume * k;
+    if (Math.abs(v - this.ambTarget) < 0.02) return;
+    this.ambTarget = v;
+    const g = this.ambLevel.gain, t = this.ctx.currentTime;
+    g.cancelScheduledValues(t); g.setValueAtTime(g.value, t); g.linearRampToValueAtTime(v, t + 1.5);
+  }
+
+  // łagodne przyciszenie tła na czas głosu i płynny powrót
+  _duckAmbient(dur) {
+    if (!this.ambDuck) return;
+    const g = this.ambDuck.gain, t = this.ctx.currentTime;
+    g.cancelScheduledValues(t); g.setValueAtTime(g.value, t);
+    g.linearRampToValueAtTime(AMBIENT.duck, t + 0.35);
+    g.setValueAtTime(AMBIENT.duck, t + Math.max(0.35, dur - 0.2));
+    g.linearRampToValueAtTime(1, t + dur + 1.4);
+  }
+
   async _loadFiles() {
     for (const [name, url] of Object.entries(SFX_FILES)) {
       if (!url) continue;
@@ -202,6 +291,7 @@ export class SoundManager {
   // Główne wejście: play('crow') itd. Throttle zapobiega "karabinowi" dźwięków.
   play(name, opts = {}) {
     if (!this.ctx || this.muted) return;
+    if (name === 'henCalm' && this.ambientOn) return; // spokojne kury słychać w ciągłym tle
     if (VOICE_SOUNDS[name]) return this._voice(name, opts);
     const now = this.ctx.currentTime;
     const gap = opts.minGap ?? 0.04;
@@ -251,6 +341,7 @@ export class SoundManager {
     }
     this.voiceSrc = this._lastSrc;
     this.voiceUntil = now + dur + 0.05;
+    this._duckAmbient(dur);
     if (opts.priority) this.duckMusic(dur);
     clearTimeout(this._voiceTimer);
     this._voiceTimer = setTimeout(() => {
