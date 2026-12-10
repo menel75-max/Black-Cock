@@ -1,0 +1,137 @@
+/* BLACK COCK – interfejs w stylu komiksowym */
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+html, body { width: 100%; height: 100%; overflow: hidden; background: #120c06; touch-action: none; user-select: none; -webkit-user-select: none; }
+body { font-family: Impact, 'Arial Black', 'Helvetica Neue', sans-serif; color: #fff; }
+
+#app { --u: 16px; width: 100vw; height: 100vh; height: 100dvh; display: flex; align-items: center; justify-content: center; }
+#stage { position: relative; overflow: hidden; background: #1a120a; box-shadow: 0 0 40px #000; }
+#stage canvas { position: absolute; inset: 0; display: block; }
+.hidden { display: none !important; }
+
+.outline { text-shadow: 3px 3px 0 #000, -2px -2px 0 #000, 2px -2px 0 #000, -2px 2px 0 #000; }
+
+/* ---------- HUD */
+#hud {
+  position: absolute; top: calc(var(--u) * 1); left: calc(var(--u) * 1); right: calc(var(--u) * 1);
+  display: flex; gap: calc(var(--u) * 0.8); align-items: center; pointer-events: none;
+}
+#hud .spacer { flex: 1; }
+.pill {
+  display: flex; align-items: center; gap: calc(var(--u) * 0.5);
+  background: #fff6d8; color: #2a1606; border: calc(var(--u) * 0.25) solid #000; border-radius: calc(var(--u) * 2);
+  padding: calc(var(--u) * 0.25) calc(var(--u) * 1); font-size: calc(var(--u) * 2);
+  box-shadow: calc(var(--u) * 0.3) calc(var(--u) * 0.3) 0 #000; line-height: 1.1;
+}
+.pill .lbl { font-size: calc(var(--u) * 1.1); color: #b8401a; }
+.pill.score span:last-child { min-width: calc(var(--u) * 4); text-align: right; }
+.pill .ico { font-size: calc(var(--u) * 1.8); }
+.pill.wave { background: #ffcc22; }
+#lives { display: flex; gap: calc(var(--u) * 0.2); }
+#lives img { height: calc(var(--u) * 3.6); filter: drop-shadow(2px 2px 0 #000); transition: transform .2s; }
+#lives img.lost { filter: grayscale(1) brightness(.5); opacity: .45; transform: scale(.8) rotate(-15deg); }
+#lives.bump { animation: bump .4s; }
+@keyframes bump { 40% { transform: scale(1.25); } }
+button.round {
+  pointer-events: auto; cursor: pointer; width: calc(var(--u) * 3.6); height: calc(var(--u) * 3.6); border-radius: 50%;
+  border: calc(var(--u) * 0.25) solid #000; background: #fff6d8; font-size: calc(var(--u) * 1.7);
+  box-shadow: calc(var(--u) * 0.25) calc(var(--u) * 0.25) 0 #000;
+}
+
+/* ---------- Toasty */
+#toasts { position: absolute; top: calc(var(--u) * 7); left: 0; right: 0; display: flex; flex-direction: column; align-items: center; gap: calc(var(--u) * 0.5); pointer-events: none; }
+.toast {
+  font-size: calc(var(--u) * 2.4); padding: calc(var(--u) * 0.3) calc(var(--u) * 1.4); border: calc(var(--u) * 0.25) solid #000;
+  border-radius: calc(var(--u) * 0.8); background: #fff6d8; color: #2a1606; transform: rotate(-2deg);
+  box-shadow: calc(var(--u) * 0.3) calc(var(--u) * 0.3) 0 #000; animation: pop .35s cubic-bezier(.3,1.8,.5,1);
+  transition: opacity .4s, transform .4s;
+}
+.toast.danger { background: #ff3020; color: #fff; text-shadow: 2px 2px 0 #000; }
+.toast.warn { background: #ffb020; }
+.toast.ok { background: #8fe06a; }
+.toast.out { opacity: 0; transform: translateY(-20px) rotate(-2deg); }
+@keyframes pop { from { transform: scale(.2) rotate(-12deg); } }
+
+/* ---------- Winieta pościgu */
+#vignette { position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity .3s;
+  box-shadow: inset 0 0 calc(var(--u) * 8) calc(var(--u) * 2) rgba(255, 0, 0, .55); }
+#app.chase #vignette { opacity: 1; animation: alarm .5s infinite alternate; }
+@keyframes alarm { from { opacity: .45; } to { opacity: 1; } }
+
+/* ---------- Przycisk akcji */
+.action {
+  --p: 0; position: absolute; left: calc(var(--u) * 2); bottom: calc(var(--u) * 2);
+  width: calc(var(--u) * 13); height: calc(var(--u) * 13); border-radius: 50%; cursor: pointer;
+  border: calc(var(--u) * 0.35) solid rgba(0,0,0,.8); background: radial-gradient(circle at 35% 30%, rgba(255,255,255,.45), rgba(255,255,255,.12) 60%);
+  backdrop-filter: blur(2px); color: #fff; opacity: .55; transition: opacity .2s, transform .1s, background .2s;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; touch-action: none;
+}
+.action .icon { position: relative; display: block; width: calc(var(--u) * 6.5); height: calc(var(--u) * 6.5); }
+.action .icon img { width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(2px 3px 0 rgba(0,0,0,.6)); }
+.action .icon .heart { position: absolute; right: calc(var(--u) * -1); top: calc(var(--u) * -0.8); font-size: calc(var(--u) * 3.2); color: #ff3b6b; text-shadow: 2px 2px 0 #000, -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000; }
+.action.busy .icon img { animation: busy .08s infinite alternate; }
+.action #actionLabel { font-size: calc(var(--u) * 1.7); text-shadow: 2px 2px 0 #000, -1px -1px 0 #000; letter-spacing: 1px; }
+.action .ring { position: absolute; inset: calc(var(--u) * -0.6); width: calc(100% + var(--u) * 1.2); height: calc(100% + var(--u) * 1.2); transform: rotate(-90deg); pointer-events: none; }
+.action .ring circle { fill: none; stroke: #ff3b6b; stroke-width: 6; stroke-linecap: round; stroke-dasharray: 289; stroke-dashoffset: calc(289 - 289 * var(--p)); filter: drop-shadow(0 0 4px #000); }
+.action.idle .ring circle { stroke: transparent; }
+.action.ready { opacity: 1; background: radial-gradient(circle at 35% 30%, #ffd1de, #ff4f86 70%); animation: ready .7s infinite; }
+.action.busy { opacity: 1; background: radial-gradient(circle at 35% 30%, #ffe9a8, #ff9a3c 70%); animation: busy .12s infinite alternate; }
+.action.jail { opacity: 1; background: radial-gradient(circle at 35% 30%, #d8d8d8, #6a6f78 70%); animation: busy .2s infinite alternate; }
+.action.jail .ring circle { stroke: #8fe06a; }
+.action.pressed { transform: scale(.88); }
+@keyframes ready { 50% { transform: scale(1.08); box-shadow: 0 0 calc(var(--u) * 2) #ff4f86; } }
+@keyframes busy { to { transform: scale(1.05) rotate(4deg); } }
+
+/* ---------- Joystick */
+#joystick {
+  position: absolute; right: calc(var(--u) * 2.5); bottom: calc(var(--u) * 2.5);
+  width: calc(var(--u) * 15); height: calc(var(--u) * 15); border-radius: 50%; touch-action: none; cursor: grab;
+  background: radial-gradient(circle, rgba(255,255,255,.08) 30%, rgba(255,255,255,.22) 70%);
+  border: calc(var(--u) * 0.35) solid rgba(0,0,0,.55); opacity: .6; transition: opacity .2s;
+}
+#joystick::before { content: ''; position: absolute; inset: 18%; border-radius: 50%; border: 2px dashed rgba(255,255,255,.35); }
+#joystick.active { opacity: .95; }
+#knob {
+  position: absolute; left: 50%; top: 50%; width: 42%; height: 42%; border-radius: 50%; transform: translate(-50%, -50%);
+  background: radial-gradient(circle at 35% 30%, #fff, #ffcc22 55%, #c98a10); border: calc(var(--u) * 0.3) solid #000;
+  box-shadow: calc(var(--u) * 0.2) calc(var(--u) * 0.3) 0 rgba(0,0,0,.6); pointer-events: none;
+}
+
+/* ---------- Karcer */
+#jail { position: absolute; left: 50%; top: calc(var(--u) * 13); transform: translateX(-50%); text-align: center; pointer-events: none; }
+.jailTitle { font-size: calc(var(--u) * 3); text-shadow: 3px 3px 0 #000, -2px -2px 0 #000, 2px -2px 0 #000, -2px 2px 0 #000; animation: busy .25s infinite alternate; }
+.bar { margin: calc(var(--u) * 0.6) auto 0; width: calc(var(--u) * 30); height: calc(var(--u) * 2); border: calc(var(--u) * 0.3) solid #000; border-radius: calc(var(--u) * 1); background: #3a2a1a; overflow: hidden; }
+.bar > div { height: 100%; width: 0; background: linear-gradient(#b8ff8a, #4caa2a); transition: width .1s; }
+
+/* ---------- Ekrany */
+.screen { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; }
+.screen.dim { background: rgba(10, 5, 0, .65); }
+#splash { background: #000; }
+#splashImg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; animation: splashZoom 12s ease-in-out infinite alternate; }
+@keyframes splashZoom { to { transform: scale(1.06); } }
+.splashBottom { position: absolute; left: 0; right: 0; bottom: calc(var(--u) * 2); display: flex; flex-direction: column; align-items: center; gap: calc(var(--u) * 1); }
+#loading { text-align: center; font-size: calc(var(--u) * 1.6); text-shadow: 2px 2px 0 #000; }
+.help { font-family: 'Arial', sans-serif; font-size: calc(var(--u) * 1.3); background: rgba(0,0,0,.6); padding: calc(var(--u) * .5) calc(var(--u) * 1.4); border-radius: calc(var(--u) * 1); text-align: center; line-height: 1.5; }
+.note { font-family: 'Arial', sans-serif; font-size: calc(var(--u) * 1); color: #ffcc22; background: rgba(0,0,0,.7); padding: 2px 8px; border-radius: 6px; }
+
+.comicBtn {
+  cursor: pointer; font-family: inherit; font-size: calc(var(--u) * 4.2); letter-spacing: 2px; color: #fff;
+  padding: calc(var(--u) * .4) calc(var(--u) * 3); border: calc(var(--u) * .4) solid #000; border-radius: calc(var(--u) * 1.6);
+  background: linear-gradient(#ffd84a, #ff8a1a 60%, #e0400a); text-shadow: 3px 3px 0 #000, -2px -2px 0 #000, 2px -2px 0 #000, -2px 2px 0 #000;
+  box-shadow: calc(var(--u) * .45) calc(var(--u) * .5) 0 #000; transform: rotate(-3deg); transition: transform .1s;
+}
+#playBtn { animation: pulse 1s infinite; }
+.comicBtn:active { transform: rotate(-3deg) scale(.92); }
+.comicBtn.alt { background: linear-gradient(#e6f0ff, #8fb0d8); font-size: calc(var(--u) * 3); }
+@keyframes pulse { 50% { transform: rotate(3deg) scale(1.12); } }
+
+.panel {
+  background: #fff6d8; color: #2a1606; border: calc(var(--u) * .45) solid #000; border-radius: calc(var(--u) * 2);
+  padding: calc(var(--u) * 2) calc(var(--u) * 4); text-align: center; box-shadow: calc(var(--u) * .7) calc(var(--u) * .7) 0 #000;
+  transform: rotate(-1deg); animation: pop .4s cubic-bezier(.3,1.8,.5,1);
+}
+.panel h2 { font-size: calc(var(--u) * 5); color: #e0400a; text-shadow: 3px 3px 0 #000; -webkit-text-stroke: 1px #000; }
+.panel .big { font-size: calc(var(--u) * 7); color: #2a1606; }
+.panel #best { font-size: calc(var(--u) * 2); color: #b8401a; margin-bottom: calc(var(--u) * 1); }
+.panel p { font-family: Arial, sans-serif; font-size: calc(var(--u) * 1.6); line-height: 1.6; margin-bottom: calc(var(--u) * 1.5); }
+.panel .row { display: flex; gap: calc(var(--u) * 2); justify-content: center; align-items: center; }
+.err { position: absolute; bottom: 1em; left: 1em; color: #f66; font-family: monospace; }

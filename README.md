@@ -1,0 +1,93 @@
+# 🐓 BLACK COCK
+
+Komiksowa gra zręcznościowa 2.5D w przeglądarce (HTML5 + **PixiJS 7** + **Web Audio API**).
+Steruj szalonym czarnym kogutem, odwiedzaj kury na gniazdach i nie daj się złapać gospodarzowi!
+
+## Uruchomienie
+
+Gra korzysta z modułów ES i tekstur WebGL, więc trzeba ją serwować przez HTTP (nie przez `file://`):
+
+```bash
+python3 -m http.server 8000
+# albo: npx serve .
+```
+
+Potem otwórz <http://localhost:8000>.
+
+Przydatne parametry URL:
+
+| Parametr | Działanie |
+|---|---|
+| `?placeholders=1` | wymusza kolorowe placeholdery zamiast plików PNG |
+| `?debug=1` | rysuje granice wybiegu, przeszkody i okluzory (do strojenia `config.js`) |
+
+## Sterowanie
+
+| | Komputer | Dotyk |
+|---|---|---|
+| Ruch | WSAD / strzałki | joystick (prawy dolny róg) |
+| Grzmotanie kur | SPACJA / Enter / E | okrągły przycisk (lewy dolny róg) |
+| Ucieczka z akcji | dowolny ruch | ruch joystickiem |
+| Karcer | szybko klikaj SPACJĘ | szybko stukaj przycisk |
+| Pauza | Esc / P | ⏸ |
+
+## Zasady
+
+1. Z kurnika co chwilę wychodzi kura i szuka ustronnego miejsca (za stogiem, za taczką, przy balii…), gdzie zakłada gniazdo (nad nią pojawia się ♥).
+2. Podejdź do niej i włącz akcję specjalną. Trwa ona ok. 2,5 s. Potem wykluwają się kurczaki (punkty!). Dotknięcie biegającego kurczaka daje bonus.
+3. Co kilkanaście sekund na wybieg wchodzi **gospodarz**. Ma stożek wzroku (żółty). Jeśli przyłapie cię w trakcie akcji, zaczyna się pościg (stożek robi się czerwony, nad głową pojawia się „!”).
+4. Uciekaj i kluczyj. Stóg siana, taczka i karcer zasłaniają widok. Po ok. 7,5 s albo po ok. 2,8 s bez kontaktu wzrokowego gospodarz odpuszcza.
+5. Złapany kogut ląduje w **karcerze**: tracisz życie. Klikaj, żeby szybciej się wyrwać. Po 3 odsiadkach gra się kończy.
+6. Co 400 punktów zaczyna się nowa **fala**: więcej kur, częstsze wizyty, szybszy i bardziej czujny gospodarz.
+7. Kura, która za długo czeka na gnieździe, obraża się i wraca do kurnika (♥ zaczyna migać na pomarańczowo).
+
+## Struktura projektu
+
+```
+index.html          – strona, warstwa UI (HUD, joystick, ekrany)
+css/style.css       – komiksowy wygląd interfejsu, skalowanie 16:9
+lib/pixi.min.js     – PixiJS 7.4 (lokalnie, działa offline)
+assets/             – grafiki (podmieniaj śmiało)
+js/
+  main.js           – punkt wejścia
+  config.js         – ⚙️ WSZYSTKIE ustawienia: pliki, rozmiary, kolizje, gniazda, balans
+  Game.js           – pętla gry, stany, punkty, fale, karcer
+  World.js          – tło, budynki, kolizje, okluzory (Y-sorting), linia wzroku
+  Entity.js         – baza postaci + animacja proceduralna (hop, squash & stretch, tilt, flip)
+  Player.js         – kogut
+  Hen.js            – kura (wyjście → gniazdo → akcja → wyklucie → powrót)
+  Chick.js          – kurczak
+  Farmer.js         – gospodarz (obchód, sypanie ziarna, stożek wzroku, pościg, niesienie do karceru)
+  Particles.js      – kurz, pióra, serduszka, gwiazdki, pot, ziarno, skorupki
+  SoundManager.js   – proceduralne SFX (Web Audio)
+  Input.js          – klawiatura + wirtualny joystick
+  UI.js             – HUD, przyciski, toasty, ekrany
+```
+
+## Podmiana grafik
+
+Wrzuć pliki PNG (z przezroczystym tłem) do `assets/` pod tymi nazwami:
+
+| Plik | Co to jest |
+|---|---|
+| `splash.png` | ekran tytułowy (16:9) |
+| `bg_farm.png` | tło wybiegu (16:9, gra rysuje je w 1600×900) |
+| `rooster.png` | czarny kogut |
+| `hen_nest.png` | kura na gnieździe |
+| `hen.png` | *(opcjonalnie)* kura w ruchu. Bez tego pliku gra wycina górę z `hen_nest.png` |
+| `chick.png` | kurczak |
+| `farmer.png` | gospodarz |
+| `coop.png` | kurnik |
+| `solitary.png` | karcer |
+
+Rozmiar plików nie ma znaczenia. Gra skaluje je do wysokości z `SIZES` w `config.js`. Grafiki postaci powinny „patrzeć” w prawo; odbicie lustrzane robi silnik. Brakujący plik zastępuje automatycznie wygenerowany placeholder.
+
+**Zmiana tła:** jeśli wstawisz inne tło, otwórz grę z `?debug=1` i popraw w `config.js` wartości `WALK_POLY` (granica wybiegu), `OBSTACLES` (kolizje), `OCCLUDERS` (obiekty, za którymi chowają się postacie; to wycinki tła sortowane po Y), `NEST_SPOTS`, `COOP`, `SOLITARY` i `FARMER_GATE`.
+
+## Podmiana dźwięków
+
+Wszystkie dźwięki są generowane proceduralnie (pianie, gdakanie, sprężyna, bębenek, syrena, pomruki, tupot butów, kłódka…). Żeby użyć własnego pliku, wpisz ścieżkę w `SFX_FILES` w `config.js`, np.:
+
+```js
+crow: 'assets/sfx/crow.mp3',
+```

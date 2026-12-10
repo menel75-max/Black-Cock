@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#1a120a">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <title>Black Cock</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div id="app">
+    <div id="stage">
+      <!-- canvas PixiJS wstawiany tutaj -->
+
+      <div id="vignette"></div>
+
+      <!-- HUD -->
+      <div id="hud" class="hidden">
+        <div class="pill score"><span class="lbl">PUNKTY</span><span id="score">0</span></div>
+        <div class="pill"><span class="ico">🐔</span><span id="hens">0</span></div>
+        <div class="pill"><span class="ico">🐣</span><span id="chicks">0</span></div>
+        <div id="lives"></div>
+        <div class="pill wave" id="wave">FALA 1</div>
+        <div class="spacer"></div>
+        <button class="round" id="muteBtn" aria-label="Dźwięk">🔊</button>
+        <button class="round" id="pauseBtn" aria-label="Pauza">⏸</button>
+      </div>
+
+      <div id="toasts"></div>
+
+      <!-- Przycisk akcji (lewy dół) -->
+      <button id="actionBtn" class="action idle hidden" aria-label="Akcja specjalna">
+        <svg class="ring" viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" /></svg>
+        <span class="icon"><img id="actionImg" alt=""><span class="heart">♥</span></span>
+        <span id="actionLabel">GRZMOT</span>
+      </button>
+
+      <!-- Joystick (prawy dół) -->
+      <div id="joystick" class="hidden"><div id="knob"></div></div>
+
+      <!-- Karcer -->
+      <div id="jail" class="hidden">
+        <div class="jailTitle">🔒 KARCER! Klikaj / SPACJA!</div>
+        <div class="bar"><div id="jailBar"></div></div>
+      </div>
+
+      <!-- Ekran startowy -->
+      <div id="splash" class="screen">
+        <img id="splashImg" alt="Black Cock">
+        <div class="splashBottom">
+          <div id="loading"><div class="bar"><div id="loadBar"></div></div><span>Ładowanie…</span></div>
+          <button id="playBtn" class="comicBtn hidden">GRAJ!</button>
+          <div class="help">
+            <b>WSAD / strzałki / joystick</b> – ruch &nbsp;•&nbsp; <b>SPACJA / ♥</b> – grzmotanie kur<br>
+            Nie daj się przyłapać gospodarzowi! Chowaj się za stogiem i taczką.
+          </div>
+          <div id="placeholderNote" class="note hidden"></div>
+        </div>
+      </div>
+
+      <!-- Pauza -->
+      <div id="pause" class="screen dim hidden">
+        <div class="panel">
+          <h2>PAUZA</h2>
+          <button id="resumeBtn" class="comicBtn">GRAMY DALEJ</button>
+        </div>
+      </div>
+
+      <!-- Koniec gry -->
+      <div id="gameover" class="screen dim hidden">
+        <div class="panel">
+          <h2>KONIEC GRY</h2>
+          <div class="big" id="overScore">0</div>
+          <div id="best"></div>
+          <p id="overStats"></p>
+          <div class="row">
+            <button id="restartBtn" class="comicBtn">JESZCZE RAZ!</button>
+            <button id="menuBtn" class="comicBtn alt">MENU</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="lib/pixi.min.js"></script>
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>

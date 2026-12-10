@@ -1,0 +1,156 @@
+// =====================================================================
+//  BLACK COCK – konfiguracja gry
+//  Wszystkie współrzędne są w "świecie" 1600 x 900 (proporcje 16:9),
+//  czyli w pikselach tła bg_farm.png przeskalowanego do 1600x900.
+//  Jeśli podmienisz tło na inne, popraw tutaj granice wybiegu,
+//  przeszkody, okluzory (obiekty, za którymi można się schować)
+//  oraz miejsca na gniazda.
+// =====================================================================
+
+export const WORLD_W = 1600;
+export const WORLD_H = 900;
+
+// ---------------------------------------------------------------------
+//  Pliki graficzne. Jeśli pliku brakuje (albo gra jest otwarta przez
+//  file://), zostanie wygenerowany kolorowy placeholder w Canvasie.
+//  Dowolny rozmiar PNG – gra sama skaluje sprite do zadanej wysokości.
+// ---------------------------------------------------------------------
+export const ASSETS = {
+  splash:   'assets/splash.png',
+  bg:       'assets/bg_farm.png',
+  rooster:  'assets/rooster.png',
+  hen_nest: 'assets/hen_nest.png',
+  hen:      'assets/hen.png',        // OPCJONALNY: kura w ruchu. Brak = wycinek z hen_nest.png
+  chick:    'assets/chick.png',
+  farmer:   'assets/farmer.png',
+  coop:     'assets/coop.png',
+  solitary: 'assets/solitary.png',
+};
+
+// Wycinek z hen_nest.png używany jako "chodząca kura" (ułamki szerokości/wysokości),
+// gdy nie ma pliku hen.png. Dół jest zaokrąglany elipsą, żeby zgubić gniazdo i jajka.
+export const HEN_WALK_CROP = { x0: 0.10, x1: 0.88, y0: 0.0, y1: 0.66, bellyY: 0.52, bellyRy: 0.12 };
+
+// Opcjonalne pliki dźwiękowe (mp3/ogg/wav). null = dźwięk generowany proceduralnie.
+export const SFX_FILES = {
+  crow: null,      // pianie koguta
+  cluck: null,     // gdakanie
+  boing: null,     // sprężyna podczas akcji
+  drum: null,      // bębenek podczas akcji
+  hatch: null,     // wyklucie
+  peep: null,      // pisk kurczaka
+  alarm: null,     // syrena / pościg
+  grumble: null,   // wściekłe pomruki gospodarza
+  step: null,      // ciężkie buty
+  lock: null,      // kłódka karceru
+  point: null,     // punkty
+  click: null,     // UI
+  gameover: null,
+  sigh: null,      // gospodarz się uspokaja
+};
+
+// ---------------------------------------------------------------------
+//  Wysokości sprite'ów w świecie (px) – przy y = 450; dalej działa perspektywa.
+// ---------------------------------------------------------------------
+export const SIZES = {
+  rooster: 112,
+  hen: 80,
+  henNest: 98,
+  chick: 44,
+  farmer: 195,
+  coop: 400,
+  solitary: 215,
+};
+
+// Skala perspektywy: obiekty niżej na ekranie (bliżej kamery) są większe.
+export function depthScale(y) {
+  return 0.82 + 0.38 * Math.max(0, Math.min(1, (y - 440) / 440));
+}
+
+// ---------------------------------------------------------------------
+//  Granica wybiegu (wielokąt, po którym można chodzić – stopy postaci).
+// ---------------------------------------------------------------------
+export const WALK_POLY = [
+  [95, 478], [300, 462], [480, 452], [720, 438], [1000, 452],
+  [1012, 494], [1375, 500], [1385, 522], [1560, 525],
+  [1562, 655], [1150, 872], [24, 880], [24, 592], [95, 566],
+];
+
+// Przeszkody (kolizja + blokowanie linii wzroku). Elipsy przy ziemi lub prostokąty.
+export const OBSTACLES = [
+  { name: 'stóg siana',   type: 'ellipse', x: 362, y: 522, rx: 88, ry: 32, blocksSight: true },
+  { name: 'balia',        type: 'ellipse', x: 488, y: 494, rx: 46, ry: 18, blocksSight: false },
+  { name: 'koryto L',     type: 'rect', x0: 502, y0: 530, x1: 652, y1: 580, blocksSight: false },
+  { name: 'balia duża',   type: 'ellipse', x: 150, y: 630, rx: 86, ry: 36, blocksSight: false },
+  { name: 'pompa',        type: 'ellipse', x: 815, y: 452, rx: 22, ry: 10, blocksSight: false },
+  { name: 'koryto P',     type: 'rect', x0: 1088, y0: 535, x1: 1238, y1: 592, blocksSight: false },
+  { name: 'taczka',       type: 'rect', x0: 1262, y0: 598, x1: 1455, y1: 664, blocksSight: true },
+  { name: 'kamienie',     type: 'ellipse', x: 105, y: 755, rx: 60, ry: 16, blocksSight: false },
+];
+
+// Okluzory – wycinki tła (wielokąty), które rysowane są NAD postaciami stojącymi za nimi.
+// baseY = linia "podstawy" obiektu (sortowanie Y). front:true = zawsze na wierzchu.
+export const OCCLUDERS = [
+  { name: 'stóg siana', baseY: 540, poly: [[272, 548], [282, 488], [318, 445], [352, 428], [392, 436], [430, 470], [452, 520], [450, 552], [360, 560]] },
+  { name: 'balia duża', baseY: 660, poly: [[62, 600], [100, 578], [200, 578], [238, 600], [222, 660], [160, 672], [92, 660]] },
+  { name: 'taczka',     baseY: 664, poly: [[1252, 590], [1268, 535], [1360, 500], [1400, 495], [1545, 515], [1545, 535], [1470, 560], [1460, 650], [1440, 650], [1330, 640], [1312, 678], [1270, 670], [1252, 630]] },
+  { name: 'płot przód', front: true, poly: [[1132, 900], [1132, 760], [1200, 740], [1462, 640], [1480, 628], [1530, 640], [1600, 630], [1600, 900]] },
+];
+
+// Budynki stawiane jako sprite'y (kotwica = środek podstawy).
+export const COOP = { x: 1182, y: 500, door: { x: 1088, y: 506 } };
+export const SOLITARY = { x: 1470, y: 512, collider: { x0: 1380, y0: 470, x1: 1560, y1: 528 } };
+
+// Gdzie kury lubią zakładać gniazda (ustronne miejsca).
+export const NEST_SPOTS = [
+  { x: 330, y: 470, label: 'za stogiem' },
+  { x: 128, y: 700, label: 'przy balii' },
+  { x: 1015, y: 715, label: 'na słomie' },
+  { x: 1320, y: 560, label: 'za taczką' },
+  { x: 705, y: 520, label: 'przy korycie' },
+  { x: 540, y: 775, label: 'w trawie' },
+  { x: 1160, y: 640, label: 'pod korytem' },
+  { x: 230, y: 525, label: 'przy płocie' },
+  { x: 890, y: 495, label: 'przy pompie' },
+  { x: 1480, y: 600, label: 'w kącie' },
+];
+
+// Wejście / wyjście gospodarza (brama) i punkty jego obchodu.
+export const FARMER_GATE = { x: 612, y: 445 };
+export const FARMER_WAYPOINTS = [
+  [612, 520], [760, 600], [900, 560], [1000, 650], [820, 760], [600, 700],
+  [420, 640], [280, 720], [250, 580], [700, 650], [1120, 700], [1180, 620],
+];
+
+export const PLAYER_START = { x: 800, y: 650 };
+
+// ---------------------------------------------------------------------
+//  Balans rozgrywki
+// ---------------------------------------------------------------------
+export const TUNING = {
+  lives: 3,
+  playerSpeed: 245,
+  actionRange: 80,          // jak blisko kury trzeba być
+  actionTime: 2.5,          // czas "grzmotania" (s)
+  henSpawnEvery: [6, 9],    // co ile s wychodzi kura (min,max) – maleje z falą
+  henMax: 3,                // max kur na wybiegu (rośnie z falą)
+  henWaitOnNest: 26,        // ile kura czeka na gnieździe zanim się obrazi
+  henSpeed: 70,
+  chicksPerHatch: [2, 4],
+  chickLife: 9,
+  pointsPerHen: 100,
+  pointsPerChick: 25,
+  pointsChickCatch: 15,     // bonus za dotknięcie biegającego kurczaka
+  farmerEvery: [11, 17],    // co ile s przychodzi gospodarz
+  farmerStay: [14, 20],     // jak długo zostaje na wybiegu
+  farmerWalk: 70,
+  farmerRun: 215,           // prędkość w pościgu (gracz: 245 – da się uciec kluczeniem)
+  farmerViewDist: 330,
+  farmerViewAngle: 62,      // pełny kąt stożka w stopniach
+  chaseMax: 7.5,            // maks. czas pościgu
+  chaseLoseSight: 2.8,      // po ilu s bez kontaktu wzrokowego odpuszcza
+  catchDist: 50,
+  jailTime: 6,              // kara w karcerze (s); klikanie skraca
+  jailTapReduce: 0.35,
+  waveEvery: 400,           // co ile punktów nowa fala
+};
