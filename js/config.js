@@ -25,6 +25,7 @@ export const ASSETS = {
   rooster_side:  'assets/rooster_side.png',   // bok, patrzy w prawo
   rooster_front: 'assets/rooster_front.png',  // przód (ruch w dół ekranu)
   rooster_back:  'assets/rooster_back.png',   // tył (ruch w górę ekranu)
+  rooster_crow:  'assets/rooster_crow.png',   // pianie (KUKURYKU)
   farmer_side1:  'assets/farmer_side1.png',   // chód bokiem, klatka 1 (patrzy w prawo)
   farmer_side2:  'assets/farmer_side2.png',   // chód bokiem, klatka 2
   farmer_front:  'assets/farmer_front.png',   // chód przodem / stanie
@@ -33,9 +34,11 @@ export const ASSETS = {
   hen_brown_side:  'assets/hen_brown_side.png',
   hen_brown_front: 'assets/hen_brown_front.png',  // przód / dziobanie
   hen_brown_happy: 'assets/hen_brown_happy.png',  // zachwyt (kukuryku), trzepot
+  hen_brown_curious: 'assets/hen_brown_curious.png', // zainteresowana pianiem koguta
   hen_white_side:  'assets/hen_white_side.png',
   hen_white_peck:  'assets/hen_white_peck.png',   // dziobanie
   hen_white_panic: 'assets/hen_white_panic.png',  // trzepot / panika
+  hen_white_curious: 'assets/hen_white_curious.png', // zainteresowana pianiem koguta
   // --- gniazda i jajka
   nest_empty: 'assets/nest_empty.png',
   nest_eggs:  'assets/nest_eggs.png',
@@ -57,7 +60,7 @@ export const ANIM = {
     front: { frames: ['rooster_front'], h: 1.0 },
     back:  { frames: ['rooster_back'],  h: 1.0 },
     panic: { frames: ['rooster'],       h: 1.0 },   // akcja, złapany
-    crow:  { frames: ['rooster_front'], h: 1.08 },  // KUKURYKU!
+    crow:  { frames: ['rooster_crow'], h: 1.06 },   // KUKURYKU!
   },
   farmer: {
     side:  { frames: ['farmer_side1', 'farmer_side2'], h: 1.0 },
@@ -81,6 +84,7 @@ export const HEN_TYPES = {
       peck:  { frames: ['hen_brown_front'] },
       happy: { frames: ['hen_brown_happy'], h: 1.12 },
       panic: { frames: ['hen_brown_happy'], h: 1.12 },
+      curious: { frames: ['hen_brown_curious'], h: 1.04 },  // zainteresowana pianiem
     },
     sit: 'hen_nest',
   },
@@ -93,6 +97,7 @@ export const HEN_TYPES = {
       peck:  { frames: ['hen_white_peck'] },
       happy: { frames: ['hen_white_panic'], h: 1.15 },
       panic: { frames: ['hen_white_panic'], h: 1.15 },
+      curious: { frames: ['hen_white_curious'], h: 1.04 },  // zainteresowana pianiem
     },
     sit: '@sit:hen_white_side',
   },
@@ -103,9 +108,20 @@ export const HEN_TYPES = {
 export const HEN_WALK_CROP = { x0: 0.10, x1: 0.88, y0: 0.0, y1: 0.66, bellyY: 0.52, bellyRy: 0.12 };
 
 // Opcjonalne pliki dźwiękowe (mp3/ogg/wav). null = dźwięk generowany proceduralnie.
+// Głosy zwierząt – wspólny kanał bez nakładania się. fallback = dźwięk proceduralny,
+// gdy pliku brak (count/pitch to jego parametry).
+export const VOICE_SOUNDS = {
+  crow:       { fallback: 'crow', vol: 0.9 },
+  henCalm:    { fallback: 'cluck', count: 3, pitch: 1.0, vol: 0.8, idleGap: 2.5 }, // tło: tylko po chwili ciszy
+  henExcited: { fallback: 'cluck', count: 5, pitch: 1.4, vol: 0.9 },
+};
+
 export const SFX_FILES = {
-  crow: null,      // pianie koguta
-  cluck: null,     // gdakanie
+  crow: 'assets/sfx/crow.mp3',                 // pianie koguta
+  henCalm: ['assets/sfx/cluck_calm1.mp3', 'assets/sfx/cluck_calm2.mp3',
+    'assets/sfx/cluck_calm3.mp3', 'assets/sfx/cluck_calm4.mp3'],   // kury chodzą spokojnie (losowy fragment)
+  henExcited: 'assets/sfx/cluck_excited.mp3',  // gdacząca kura
+  cluck: null,     // proceduralne gdakanie (zamiennik)
   boing: null,     // sprężyna podczas akcji
   drum: null,      // bębenek podczas akcji
   hatch: null,     // wyklucie
@@ -241,5 +257,5 @@ export const TUNING = {
   crowCooldown: 15,         // odnawianie przycisku KUKURYKU (s)
   crowRadius: 520,          // zasięg, w którym kury reagują
   crowHearDist: 560,        // gospodarz słyszy pianie z tej odległości i idzie sprawdzić
-  crowFreeze: 0.8,          // kogut stoi w miejscu podczas piania
+  crowFreeze: 1.3,          // kogut stoi w miejscu podczas piania
 };

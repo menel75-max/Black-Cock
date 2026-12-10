@@ -213,7 +213,7 @@ export class Game {
       if (hen) hen.showRing(true);
       this.ui.setAction(hen ? 'ready' : 'idle');
       if (pressed && hen && p.invuln <= 1.5) this.beginAction(hen);
-      else if (pressed) this.sound.play('cluck', { count: 1, pitch: 0.7 });
+      else if (pressed) this.sound.play('click');
     } else if (p.state === 'action') {
       this.updateAction(dt);
     } else if (p.state === 'jail') {
@@ -230,7 +230,7 @@ export class Game {
     if (w > this.wave) {
       this.wave = w;
       this.ui.toast('FALA ' + w + '! Gospodarz czujniejszy…', 'info');
-      this.sound.play('crow');
+      this.sound.play('crow', { queue: true });
       if (this.nests.length < TUNING.nestsMax) { this.placeNests(1); this.ui.toast('Nowe gniazdo!', 'ok'); }
     }
 
@@ -246,7 +246,7 @@ export class Game {
     free.sort((a, b) => (f.onField ? Math.hypot(b.x - f.x, b.y - f.y) - Math.hypot(a.x - f.x, a.y - f.y) : 0) + (Math.random() - 0.5) * 400);
     const hen = new Hen(this, free[0]);
     this.hens.push(hen);
-    this.sound.play('cluck', { count: 3 });
+    this.sound.play('henCalm');
   }
 
   nearestHen() {
@@ -266,7 +266,7 @@ export class Game {
     hen.startMating();
     this.actionDrumT = 0; this.actionBoingT = 0; this.escapeT = 0;
     this.sound.play('whoosh');
-    this.sound.play('cluck', { count: 4, pitch: 1.4 });
+    this.sound.play('henExcited');
     this.fx.bigDust(hen.x, hen.y, 8);
   }
 
@@ -306,7 +306,7 @@ export class Game {
     const hen = p.target;
     if (hen && hen.alive) hen.cancelMating();
     p.endAction();
-    this.sound.play('cluck', { count: 2, pitch: 1.2 });
+    this.sound.play('henExcited');
   }
 
   completeAction(hen) {
@@ -317,7 +317,7 @@ export class Game {
     this.addScore(TUNING.pointsPerHen, hen.x, hen.y - 90);
     this.fx.stars(hen.x, hen.y - 40, 7);
     this.fx.feathers(hen.x, hen.y - 40, 6, hen.def.feathers === 'brown');
-    this.sound.play('crow');
+    this.sound.play('crow', { queue: true });
   }
 
   // ------------------------------------------------------------ KUKURYKU
@@ -342,8 +342,7 @@ export class Game {
     if (this.crowCd > 0 || p.state !== 'free') { this.sound.play('click'); return; }
     this.crowCd = TUNING.crowCooldown;
     p.startCrow();
-    this.sound.play('crow');
-    setTimeout(() => this.sound.play('crow'), 650);
+    this.sound.play('crow', { queue: true });
     if (!this.crowRing) { this.crowRing = new PIXI.Graphics(); this.world.groundFx.addChild(this.crowRing); }
     Object.assign(this.crowRing, { t: 0, cx: p.x, cy: p.y });
     this.fx.notes(p.x, p.y - 100, 6);
@@ -372,7 +371,7 @@ export class Game {
   onCaught() {
     this.root.classList.remove('chase');
     this.ui.toast('Złapany!', 'danger');
-    this.sound.play('cluck', { count: 5, pitch: 1.5 });
+    this.sound.play('henExcited');
     this.fx.feathers(this.player.x, this.player.y - 60, 10);
     this.shakeT = 0.4;
   }
@@ -403,7 +402,6 @@ export class Game {
       shake = 12;
       if (Math.random() < 0.6) this.fx.feathers(sol.x - 50, sol.y - 120, 1);
     }
-    if (Math.random() < dt * 2) this.sound.play('cluck', { count: 2, pitch: 0.8 });
     this.world.shakeSolitary(shake + Math.sin(this.time * 30) * 2);
     const prog = 1 - Math.max(0, this.jailT) / TUNING.jailTime;
     this.ui.setAction('jail', prog);
@@ -415,7 +413,7 @@ export class Game {
       this.fx.bigDust(sol.x - 40, sol.collider.y1 + 30, 8);
       this.fx.feathers(sol.x - 40, sol.collider.y1, 6);
       this.sound.play('lock');
-      setTimeout(() => this.sound.play('crow'), 200);
+      setTimeout(() => this.sound.play('crow', { queue: true }), 200);
       this.ui.toast('Wolność!', 'ok');
     }
   }

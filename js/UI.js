@@ -37,6 +37,10 @@ export class UI {
       crow: this.$('#crowBtn'),
       crowCd: this.$('#crowCd'),
       fsBtn: this.$('#fsBtn'),
+      howto: this.$('#howto'),
+      howtoBtn: this.$('#howtoBtn'),
+      howtoPlay: this.$('#howtoPlay'),
+      howtoBack: this.$('#howtoBack'),
     };
     this._lives = -1;
 
@@ -45,6 +49,9 @@ export class UI {
     const click = (el, fn) => el.addEventListener('click', (e) => { e.preventDefault(); e.stopPropagation(); fn(); });
     click(this.el.play, () => { this.enterFullscreen(); game.start(); });
     click(this.el.restart, () => { this.enterFullscreen(); game.start(); });
+    click(this.el.howtoPlay, () => { this.enterFullscreen(); game.start(); });
+    click(this.el.howtoBtn, () => { game.sound.unlock(); game.sound.play('click'); this.screen('howto'); });
+    click(this.el.howtoBack, () => { game.sound.play('click'); this.screen('menu'); });
     click(this.el.fsBtn, () => this.toggleFullscreen());
     tap(this.el.crow, () => { game.sound.unlock(); game.input.pressCrow(); this.el.crow.classList.add('pressed'); setTimeout(() => this.el.crow.classList.remove('pressed'), 120); });
     tap(this.el.menuBtn, () => game.toMenu());
@@ -91,13 +98,20 @@ export class UI {
   ready(assets) {
     this.el.loading.classList.add('hidden');
     this.el.play.classList.remove('hidden');
+    this.el.howtoBtn.classList.remove('hidden');
     const sp = assets.images.splash;
     this.el.splashImg.src = sp instanceof HTMLCanvasElement ? sp.toDataURL() : sp.src;
     const r = assets.images.rooster;
     this.roosterIcon = r instanceof HTMLCanvasElement ? r.toDataURL() : r.src;
     this.$('#actionImg').src = this.roosterIcon;
-    const rf = assets.images.rooster_front || r;
+    const rf = assets.images.rooster_crow || assets.images.rooster_front || r;
     this.$('#crowImg').src = rf instanceof HTMLCanvasElement ? rf.toDataURL() : rf.src;
+    // obrazki postaci na planszy instrukcji
+    for (const im of this.root.querySelectorAll('img[data-asset]')) {
+      const a = assets.images[im.dataset.asset];
+      if (a) im.src = a instanceof HTMLCanvasElement ? a.toDataURL() : a.src;
+      else im.style.visibility = 'hidden';
+    }
     if (assets.placeholders.length) {
       this.el.placeholderNote.textContent = 'Placeholdery dla: ' + assets.placeholders.join(', ') + ' (wgraj PNG do /assets/)';
       this.el.placeholderNote.classList.remove('hidden');
@@ -106,6 +120,8 @@ export class UI {
 
   screen(name) {
     this.el.splash.classList.toggle('hidden', name !== 'menu');
+    this.el.howto.classList.toggle('hidden', name !== 'howto');
+    if (name === 'howto') this.el.howto.querySelector('.howtoBody').scrollTop = 0;
     this.el.over.classList.toggle('hidden', name !== 'over');
     this.el.pause.classList.toggle('hidden', name !== 'pause');
     const playing = name === 'play' || name === 'pause';

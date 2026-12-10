@@ -23,6 +23,8 @@ Przydatne parametry URL:
 
 ## Sterowanie
 
+Pełny opis sterowania i zasad jest też w grze: przycisk **INSTRUKCJA** w prawym dolnym rogu ekranu startowego (na dole planszy jest przycisk GRAJ).
+
 | | Komputer | Dotyk |
 |---|---|---|
 | Ruch | WSAD / strzałki | joystick (prawy dolny róg) |
@@ -50,7 +52,7 @@ Przydatne parametry URL:
 index.html          – strona, warstwa UI (HUD, joystick, ekrany)
 css/style.css       – komiksowy wygląd interfejsu, skalowanie 16:9
 lib/pixi.min.js     – PixiJS 7.4 (lokalnie, działa offline)
-assets/             – grafiki (podmieniaj śmiało)
+assets/             – grafiki (podmieniaj śmiało), assets/sfx/ – dźwięki
 js/
   main.js           – punkt wejścia
   config.js         – ⚙️ WSZYSTKIE ustawienia: pliki, rozmiary, kolizje, gniazda, balans
@@ -63,7 +65,7 @@ js/
   Chick.js          – kurczak
   Farmer.js         – gospodarz (obchód, sypanie ziarna, stożek wzroku, pościg, niesienie do karceru)
   Particles.js      – kurz, pióra, serduszka, gwiazdki, pot, ziarno, skorupki
-  SoundManager.js   – proceduralne SFX (Web Audio)
+  SoundManager.js   – dźwięki: pliki + proceduralne SFX (Web Audio), kanał głosów bez nakładania
   Input.js          – klawiatura + wirtualny joystick
   UI.js             – HUD, przyciski, toasty, ekrany
 ```
@@ -81,11 +83,12 @@ Wrzuć pliki PNG (z przezroczystym tłem) do `assets/` pod tymi nazwami:
 | `hen.png` | *(opcjonalnie)* kura w ruchu. Bez tego pliku gra wycina górę z `hen_nest.png` |
 | `chick.png` | kurczak |
 | `rooster_side.png` / `rooster_front.png` / `rooster_back.png` | *(opcjonalnie)* kogut bokiem (w prawo), przodem (ruch w dół), tyłem (ruch w górę) |
+| `rooster_crow.png` | *(opcjonalnie)* piejący kogut (KUKURYKU) |
 | `farmer_side1.png` + `farmer_side2.png` | *(opcjonalnie)* gospodarz idący bokiem, dwie klatki kroku na zmianę |
 | `farmer_front.png` | *(opcjonalnie)* gospodarz idący przodem / stojący |
 | `farmer_run.png` | *(opcjonalnie)* gospodarz w pościgu |
-| `hen_brown_side/front/happy.png` | *(opcjonalnie)* brązowa kura: bokiem, przodem (dziobanie), zachwyt |
-| `hen_white_side/peck/panic.png` | *(opcjonalnie)* biała kura: bokiem, dziobanie, trzepot |
+| `hen_brown_side/front/happy/curious.png` | *(opcjonalnie)* brązowa kura: bokiem, przodem (dziobanie), trzepot, zaciekawiona pianiem |
+| `hen_white_side/peck/panic/curious.png` | *(opcjonalnie)* biała kura: bokiem, dziobanie, trzepot, zaciekawiona pianiem |
 | `nest_empty.png` / `nest_eggs.png` | puste gniazdo / gniazdo z jajkami |
 | `egg.png` / `chick_egg.png` | jajko / kurczak w skorupce |
 | `farmer.png` | gospodarz |
@@ -100,10 +103,20 @@ Rodzaje kur (klatki, szansa pojawienia się, grafika na gnieździe) są w `HEN_T
 
 **Zmiana tła:** jeśli wstawisz inne tło, otwórz grę z `?debug=1` i popraw w `config.js` wartości `WALK_POLY` (granica wybiegu), `OBSTACLES` (kolizje), `OCCLUDERS` (obiekty, za którymi chowają się postacie; to wycinki tła sortowane po Y), `NEST_SPOTS`, `COOP`, `SOLITARY` i `FARMER_GATE`.
 
-## Podmiana dźwięków
+## Dźwięki
 
-Wszystkie dźwięki są generowane proceduralnie (pianie, gdakanie, sprężyna, bębenek, syrena, pomruki, tupot butów, kłódka…). Żeby użyć własnego pliku, wpisz ścieżkę w `SFX_FILES` w `config.js`, np.:
+Głosy zwierząt to pliki w `assets/sfx/`:
+
+| Plik | Kiedy |
+|---|---|
+| `crow.mp3` | pianie koguta (KUKURYKU, start gry, udana akcja, nowa fala, wyjście z karceru) |
+| `cluck_calm1–4.mp3` | spokojne gdakanie kur chodzących i siedzących na gniazdach (losowy fragment) |
+| `cluck_excited.mp3` | gdacząca kura (akcja, obrażona kura, złapany kogut) |
+
+Te dźwięki grają na **jednym kanale**: nigdy na siebie nie nachodzą, pierwszy włączony wybrzmiewa do końca, a kolejne w tym czasie są pomijane. Pianie nie przepada – czeka i zagra zaraz po bieżącym dźwięku. Spokojne gdakanie odzywa się dopiero po chwili ciszy. Ustawienia są w `VOICE_SOUNDS` w `config.js`.
+
+Pozostałe efekty (sprężyna, bębenek, syrena, pomruki, tupot butów, kłódka…) są generowane proceduralnie. Każdy można podmienić plikiem, wpisując ścieżkę w `SFX_FILES` w `config.js` (można podać tablicę plików – gra losuje jeden), np.:
 
 ```js
-crow: 'assets/sfx/crow.mp3',
+alarm: 'assets/sfx/alarm.mp3',
 ```

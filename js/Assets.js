@@ -191,11 +191,12 @@ function makeSit(nestImg, henImg) {
   const nw = nestImg.width, nh = nestImg.height;
   const hs = (nh * 1.2) / henImg.height;        // kura w skali gniazda
   const hw = henImg.width * hs, hcut = henImg.height * 0.8 * hs; // bez nóg
-  const top = Math.max(0, hcut - nh * 0.5);
+  const sink = nh * 0.64;                         // kura zapada się w środek gniazda
+  const top = Math.max(0, hcut - sink);
   const [c, g] = canvas(Math.max(nw, hw), top + nh);
   const nx = (c.width - nw) / 2, ny = top;
   g.drawImage(nestImg, nx, ny);
-  g.drawImage(henImg, 0, 0, henImg.width, henImg.height * 0.8, (c.width - hw) / 2, ny + nh * 0.5 - hcut, hw, hcut);
+  g.drawImage(henImg, 0, 0, henImg.width, henImg.height * 0.8, (c.width - hw) / 2, ny + sink - hcut, hw, hcut);
   // przedni brzeg gniazda na kurze
   const fy = nh * 0.5;
   g.drawImage(nestImg, 0, fy, nw, nh - fy, nx, ny + fy, nw, nh - fy);

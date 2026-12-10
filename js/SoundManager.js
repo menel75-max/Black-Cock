@@ -1,6 +1,9 @@
 // Proceduralne, komiksowe efekty dźwiękowe (Web Audio API).
 // Każdy dźwięk można podmienić plikiem – patrz SFX_FILES w config.js.
-import { SFX_FILES } from './config.js';
+// Głosy zwierząt (VOICE_SOUNDS) grają na jednym kanale: nigdy na siebie nie nachodzą,
+// pierwszy włączony wybrzmiewa do końca, a kolejne w tym czasie są pomijane
+// (pianie z opcją queue czeka na swoją kolej).
+import { SFX_FILES, VOICE_SOUNDS } from './config.js';
 
 export class SoundManager {
   constructor() {
@@ -10,6 +13,9 @@ export class SoundManager {
     this.buffers = {};
     this.loops = {};
     this._lastPlay = {};
+    this.voiceUntil = 0;     // do kiedy (ctx.currentTime) zajęty jest kanał głosów
+    this.voiceQueued = null; // głos czekający na zwolnienie kanału
+    this._voiceTimer = null;
   }
 
   // Musi być wywołane po geście użytkownika (klik / dotyk).
@@ -38,9 +44,14 @@ export class SoundManager {
     for (const [name, url] of Object.entries(SFX_FILES)) {
       if (!url) continue;
       try {
-        const res = await fetch(url);
-        const data = await res.arrayBuffer();
-        this.buffers[name] = await this.ctx.decodeAudioData(data);
+        const urls = Array.isArray(url) ? url : [url];
+        const bufs = [];
+        for (const u of urls) {
+          const res = await fetch(u);
+          if (!res.ok) throw new Error(res.status);
+          bufs.push(await this.ctx.decodeAudioData(await res.arrayBuffer()));
+        }
+        this.buffers[name] = bufs;
       } catch (e) { console.warn('SFX: nie udało się wczytać', url); }
     }
   }
@@ -56,19 +67,52 @@ export class SoundManager {
   // Główne wejście: play('crow') itd. Throttle zapobiega "karabinowi" dźwięków.
   play(name, opts = {}) {
     if (!this.ctx || this.muted) return;
+    if (VOICE_SOUNDS[name]) return this._voice(name, opts);
     const now = this.ctx.currentTime;
     const gap = opts.minGap ?? 0.04;
     if (this._lastPlay[name] && now - this._lastPlay[name] < gap) return;
     this._lastPlay[name] = now;
-    if (this.buffers[name]) {
-      const s = this.ctx.createBufferSource();
-      s.buffer = this.buffers[name];
-      const g = this.ctx.createGain(); g.gain.value = opts.vol ?? 1;
-      s.connect(g).connect(this.master); s.start();
-      return;
-    }
+    if (this.buffers[name]) { this._playBuf(name, opts.vol); return; }
     const fn = this['_' + name];
     if (fn) fn.call(this, now, opts);
+  }
+
+  get voiceBusy() { return !!this.ctx && this.ctx.currentTime < this.voiceUntil; }
+
+  _playBuf(name, vol = 1) {
+    const list = this.buffers[name];
+    const buf = list[Math.random() * list.length | 0];
+    const s = this.ctx.createBufferSource();
+    s.buffer = buf;
+    const g = this.ctx.createGain(); g.gain.value = vol;
+    s.connect(g).connect(this.master); s.start();
+    return buf.duration;
+  }
+
+  // Kanał głosów: jeden dźwięk naraz, bez przerywania.
+  _voice(name, opts) {
+    const now = this.ctx.currentTime;
+    if (now < this.voiceUntil) {
+      if (opts.queue && !this.voiceQueued && this.voiceUntil - now < 3.5) this.voiceQueued = name;
+      return;
+    }
+    const def = VOICE_SOUNDS[name];
+    if (def.idleGap && now - this.voiceUntil < def.idleGap) return;
+    let dur;
+    if (this.buffers[name]) dur = this._playBuf(name, opts.vol ?? def.vol ?? 1);
+    else {
+      // brak pliku – proceduralny zamiennik o znanej długości
+      const fn = this['_' + def.fallback];
+      if (!fn) return;
+      fn.call(this, now, { ...def, ...opts });
+      dur = def.fallback === 'crow' ? 0.9 : (def.count || 3) * 0.13 + 0.15;
+    }
+    this.voiceUntil = now + dur + 0.05;
+    clearTimeout(this._voiceTimer);
+    this._voiceTimer = setTimeout(() => {
+      const q = this.voiceQueued; this.voiceQueued = null;
+      if (q) this.play(q);
+    }, (dur + 0.07) * 1000);
   }
 
   // ---------------------------------------------------------- narzędzia

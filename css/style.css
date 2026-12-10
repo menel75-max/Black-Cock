@@ -155,3 +155,35 @@ button.round {
 .crow #crowCd { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: calc(var(--u) * 3.6); text-shadow: 3px 3px 0 #000, -2px -2px 0 #000, 2px -2px 0 #000, -2px 2px 0 #000; pointer-events: none; }
 .crow.ready { animation: ready 1.2s infinite; }
 .crow.pressed { transform: scale(.88); }
+
+/* ---------- Przycisk i plansza instrukcji */
+#howtoBtn { position: absolute; right: calc(var(--u) * 2.5); bottom: calc(var(--u) * 2.5); font-size: calc(var(--u) * 2.4); padding: calc(var(--u) * .3) calc(var(--u) * 1.8); transform: rotate(2deg); background: linear-gradient(#fff6d8, #ffcc22); }
+#howtoBtn:active { transform: rotate(2deg) scale(.92); }
+#howto { background: radial-gradient(circle at 50% 30%, #6a4a22, #1a0e04 75%); }
+.howtoPanel {
+  position: relative; width: calc(var(--u) * 90); height: calc(var(--u) * 51); display: flex; flex-direction: column;
+  background: #fff6d8; color: #2a1606; border: calc(var(--u) * .45) solid #000; border-radius: calc(var(--u) * 2);
+  box-shadow: calc(var(--u) * .7) calc(var(--u) * .7) 0 #000; animation: pop .4s cubic-bezier(.3,1.8,.5,1); overflow: hidden;
+}
+.howtoPanel h2 { text-align: center; font-size: calc(var(--u) * 4); color: #e0400a; text-shadow: 3px 3px 0 #000; -webkit-text-stroke: 1px #000; padding-top: calc(var(--u) * .8); }
+.backBtn {
+  position: absolute; left: calc(var(--u) * 1.4); top: calc(var(--u) * 1.4); cursor: pointer; font-family: inherit; font-size: calc(var(--u) * 1.6);
+  padding: calc(var(--u) * .2) calc(var(--u) * 1); border: calc(var(--u) * .25) solid #000; border-radius: calc(var(--u) * .8);
+  background: #e6f0ff; color: #2a1606; box-shadow: calc(var(--u) * .25) calc(var(--u) * .25) 0 #000;
+}
+.howtoBody { flex: 1; overflow-y: auto; display: grid; grid-template-columns: 1fr 1.25fr; gap: calc(var(--u) * 2.5); padding: calc(var(--u) * .5) calc(var(--u) * 3) calc(var(--u) * 1); font-family: Arial, sans-serif; font-size: calc(var(--u) * 1.3); line-height: 1.4; -webkit-overflow-scrolling: touch; }
+.howtoBody h3 { font-family: Impact, 'Arial Black', sans-serif; font-size: calc(var(--u) * 2); color: #b8401a; letter-spacing: 1px; margin: calc(var(--u) * .6) 0 calc(var(--u) * .5); }
+.keys { width: 100%; border-collapse: collapse; }
+.keys td { padding: calc(var(--u) * .35) calc(var(--u) * .4); vertical-align: top; border-bottom: 1px dashed rgba(0,0,0,.2); }
+.keys td:first-child { white-space: nowrap; color: #2a1606; }
+.touch { color: #6a4a22; font-size: .9em; }
+kbd { display: inline-block; min-width: 1.6em; text-align: center; font-family: inherit; font-weight: bold; font-size: .85em; padding: 0 .35em; margin: 0 .12em .15em 0; background: #fff; border: 2px solid #000; border-radius: .35em; box-shadow: 0 2px 0 #000; }
+.points { list-style: none; }
+.points li { padding: calc(var(--u) * .2) 0; }
+.points b { color: #e0400a; }
+.rules { list-style: none; counter-reset: r; }
+.rules li { counter-increment: r; display: flex; align-items: center; gap: calc(var(--u) * 1); padding: calc(var(--u) * .45) 0; border-bottom: 1px dashed rgba(0,0,0,.2); }
+.rules li::before { content: counter(r); flex: none; width: calc(var(--u) * 2.2); height: calc(var(--u) * 2.2); border-radius: 50%; background: #ffcc22; border: 2px solid #000; display: flex; align-items: center; justify-content: center; font-family: Impact, sans-serif; font-size: calc(var(--u) * 1.3); }
+.rules img { flex: none; width: calc(var(--u) * 5.5); height: calc(var(--u) * 5.5); object-fit: contain; filter: drop-shadow(2px 2px 0 rgba(0,0,0,.35)); }
+.howtoFoot { display: flex; justify-content: center; padding: calc(var(--u) * .9) 0 calc(var(--u) * 1.4); border-top: calc(var(--u) * .25) solid #000; background: #ffe9a8; }
+#howtoPlay { font-size: calc(var(--u) * 3.4); animation: pulse 1s infinite; }

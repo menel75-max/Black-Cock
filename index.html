@@ -61,11 +61,46 @@
         <div class="splashBottom">
           <div id="loading"><div class="bar"><div id="loadBar"></div></div><span>Ładowanie…</span></div>
           <button id="playBtn" class="comicBtn hidden">GRAJ!</button>
-          <div class="help">
-            <b>WSAD / strzałki / joystick</b> – ruch &nbsp;•&nbsp; <b>SPACJA / ♥</b> – grzmotanie kur &nbsp;•&nbsp; <b>C / ♪</b> – kukuryku<br>
-            Nie daj się przyłapać gospodarzowi! Chowaj się za stogiem i taczką.
-          </div>
           <div id="placeholderNote" class="note hidden"></div>
+        </div>
+        <button id="howtoBtn" class="comicBtn alt hidden">INSTRUKCJA</button>
+      </div>
+
+      <!-- Instrukcja: sterowanie i zasady -->
+      <div id="howto" class="screen hidden">
+        <div class="howtoPanel">
+          <button id="howtoBack" class="backBtn" aria-label="Wróć">← WRÓĆ</button>
+          <h2>INSTRUKCJA</h2>
+          <div class="howtoBody">
+            <section>
+              <h3>STEROWANIE</h3>
+              <table class="keys">
+                <tr><td><b>Ruch</b></td><td><kbd>W</kbd><kbd>S</kbd><kbd>A</kbd><kbd>D</kbd> lub strzałki<br><span class="touch">📱 joystick w prawym dolnym rogu</span></td></tr>
+                <tr><td><b>Grzmotanie</b></td><td><kbd>SPACJA</kbd> / <kbd>E</kbd> / <kbd>ENTER</kbd><br><span class="touch">📱 duży przycisk ♥ w lewym dolnym rogu</span></td></tr>
+                <tr><td><b>Kukuryku</b></td><td><kbd>C</kbd> / <kbd>Q</kbd><br><span class="touch">📱 żółty przycisk ♪ nad przyciskiem ♥</span></td></tr>
+                <tr><td><b>Ucieczka z karceru</b></td><td>szybko wciskaj <kbd>SPACJA</kbd> albo ♥</td></tr>
+                <tr><td><b>Pauza</b></td><td><kbd>ESC</kbd> / <kbd>P</kbd> albo ⏸ &nbsp;•&nbsp; 🔊 dźwięk &nbsp;•&nbsp; ⛶ pełny ekran</td></tr>
+              </table>
+              <h3>PUNKTY</h3>
+              <ul class="points">
+                <li><b>+100</b> za każdą obsłużoną kurę</li>
+                <li><b>+25</b> za każdego wyklutego kurczaka</li>
+                <li><b>+15</b> za złapanie biegającego kurczaka</li>
+                <li>Co <b>400</b> pkt nowa fala: gospodarz czujniejszy, a na podwórku przybywa gniazd</li>
+              </ul>
+            </section>
+            <section>
+              <h3>ZASADY</h3>
+              <ol class="rules">
+                <li><img data-asset="hen_brown_side" alt=""><span>Kury wychodzą z kurnika, idą do <b>pustych gniazd</b> rozstawionych po podwórku i siadają na nich. <b>♥</b> nad kurą znaczy, że czeka na koguta. Gdy serce miga na pomarańczowo, kura zaraz się obrazi i odejdzie.</span></li>
+                <li><img data-asset="rooster_side" alt=""><span>Podejdź do kury na gnieździe (pojawi się żółty pierścień) i wciśnij <b>♥</b>. Grzmotanie trwa ok. 2,5&nbsp;s – w tym czasie kogut stoi w miejscu.</span></li>
+                <li><img data-asset="nest_eggs" alt=""><span>Kura zostawia w gnieździe <b>jajka</b>. Po chwili pękają i wybiegają z nich <b>kurczaki</b>. Każdy kurczak to punkty, a złapany dodatkowy bonus.</span></li>
+                <li><img data-asset="rooster_crow" alt=""><span><b>KUKURYKU!</b> Kury w pobliżu patrzą na koguta z zachwytem: te w drodze biegną szybciej do gniazda przy nim, a te na gniazdach dłużej czekają. Przycisk odnawia się po 15&nbsp;s. Uwaga – gospodarz też słyszy pianie i przyjdzie sprawdzić!</span></li>
+                <li><img data-asset="farmer_front" alt=""><span><b>Gospodarz</b> patroluje podwórko. Jeśli w jego polu widzenia przyłapie cię na grzmotaniu, rusza w pościg. Chowaj się za stogiem siana i taczką. Złapany kogut trafia do <b>karceru</b> i traci życie. Masz <b>3 życia</b>.</span></li>
+              </ol>
+            </section>
+          </div>
+          <div class="howtoFoot"><button id="howtoPlay" class="comicBtn">GRAJ!</button></div>
         </div>
       </div>
 

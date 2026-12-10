@@ -32,6 +32,7 @@ export class Hen extends Entity {
     this.peckT = 2 + Math.random() * 3;  // do następnego dziobania
     this.pecking = 0;
     this.excitedT = 0;
+    this.curiousT = 0;   // patrzy zaciekawiona na piejącego koguta
     this.boostT = 0;
 
     this.bubble = new PIXI.Text('♥', {
@@ -48,7 +49,8 @@ export class Hen extends Entity {
 
   frameKey() {
     if (this.state === 'nest' || this.state === 'mating') return null;
-    if (this.excitedT > 0 || this.state === 'celebrate') return 'happy';
+    if (this.state === 'celebrate') return 'happy';
+    if (this.excitedT > 0 || this.curiousT > 0) return 'curious';
     const f = this.game.farmer;
     if (f && f.state === 'chase' && this.distTo(f) < 170) return 'panic';
     if (this.pecking > 0) return 'peck';
@@ -60,10 +62,11 @@ export class Hen extends Entity {
     this.timer += dt;
     this.clT -= dt;
     if (this.excitedT > 0) this.excitedT -= dt;
+    if (this.curiousT > 0) this.curiousT -= dt;
     if (this.boostT > 0) this.boostT -= dt;
     if (this.clT <= 0) {
       this.clT = 3 + Math.random() * 5;
-      if (this.state !== 'mating') g.sound.play('cluck', { count: 2 + (Math.random() * 3 | 0), pitch: (this.type === 'white' ? 1.1 : 0.9) + Math.random() * 0.2, minGap: 0.5 });
+      if (this.state === 'exit' || this.state === 'nest') g.sound.play('henCalm');
     }
     let anim = {};
     const hopping = this.excitedT > 0 ? { speed: 0, override: (hop, sx, sy, rot) => ({ hop: Math.abs(Math.sin(this.excitedT * 14)) * 12, rot: Math.sin(this.excitedT * 20) * 0.12 }) } : null;
@@ -95,7 +98,7 @@ export class Hen extends Entity {
         this.vx = this.vy = 0;
         anim = this.excitedT > 0 ? { speed: 0, override: (hop, sx, sy, rot) => ({ sy: sy + Math.sin(this.excitedT * 30) * 0.08, rot: Math.sin(this.excitedT * 16) * 0.08 }) } : { speed: 0 };
         if (left <= 0) {
-          g.sound.play('cluck', { count: 4, pitch: 1.3 });
+          g.sound.play('henExcited');
           g.ui.toast('Kura się obraziła!', 'warn');
           g.stats.missed++;
           this.leave();
@@ -124,6 +127,8 @@ export class Hen extends Entity {
         break;
       }
     }
+    // zaciekawiona kura odwraca się w stronę piejącego koguta
+    if (this.curiousT > 0 && this.speed < 5 && this.state !== 'nest' && this.state !== 'mating') anim = { ...anim, face: this.lookX >= this.x ? 1 : -1 };
     this.animate(dt, anim);
     this.ring.visible = false;
   }
@@ -146,7 +151,7 @@ export class Hen extends Entity {
     this.squashKick = 1;
     this.facing = this.x < 800 ? 1 : -1;
     this.game.fx.dust(this.x, this.y, 4);
-    this.game.sound.play('cluck', { count: 3 });
+    this.game.sound.play('henCalm');
   }
 
   get available() { return this.state === 'nest'; }
@@ -164,12 +169,14 @@ export class Hen extends Entity {
     this.bubble.visible = false;
     this.nest.layEggs(this);
     this.squashKick = 1;
-    this.game.sound.play('cluck', { count: 5, pitch: 1.4 });
+    this.game.sound.play('henExcited');
   }
 
   // reakcja na KUKURYKU!
   attract(px, py) {
     this.excitedT = 0.9 + Math.random() * 0.4;
+    this.curiousT = 2.6 + Math.random() * 0.8;
+    this.lookX = px;
     this.squashKick = 1;
     if (this.state === 'nest') { this.timer = 0; return; }
     if (this.state === 'exit') {
