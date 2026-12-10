@@ -30,9 +30,24 @@ export class SoundManager {
       this.master.connect(comp).connect(this.ctx.destination);
       this.noiseBuf = this._makeNoise();
       this._loadFiles();
+      // iOS: tryb "playback" – dźwięk gry nie znika po przełączeniu wyciszenia w telefonie
+      try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) { /* brak API */ }
+      // telefon potrafi zawiesić dźwięk (powiadomienie, rozmowa, przełączenie aplikacji):
+      // przy każdym dotknięciu / powrocie na kartę wznawiamy kontekst audio
+      const wake = () => this.resume();
+      for (const ev of ['pointerdown', 'touchend', 'keydown']) window.addEventListener(ev, wake, true);
+      document.addEventListener('visibilitychange', () => { if (!document.hidden) wake(); });
+      this.ctx.onstatechange = () => { if (this.ctx.state !== 'running' && !document.hidden) wake(); };
     }
-    if (this.ctx.state === 'suspended') this.ctx.resume();
+    this.resume();
     this._attachMusic();
+  }
+
+  // wznowienie kontekstu audio ('suspended' na Androidzie, 'interrupted' na iPhonie)
+  resume() {
+    if (!this.ctx || this.ctx.state === 'running' || this.ctx.state === 'closed') return;
+    const pr = this.ctx.resume();
+    if (pr && pr.catch) pr.catch(() => { /* czeka na gest */ });
   }
 
   // ---------------------------------------------------------- muzyka (ekran tytułowy)
@@ -51,7 +66,7 @@ export class SoundManager {
     for (const ev of ['pointerdown', 'keydown', 'touchend']) window.addEventListener(ev, retry, true);
     document.addEventListener('visibilitychange', () => {
       if (document.hidden) a.pause();
-      else if (this.musicWanted && this.musicEnabled) this._playMusicEl();
+      else if ((this.musicWanted && this.musicEnabled) || this.musicKeepAlive) this._playMusicEl();
     });
   }
 
@@ -71,10 +86,12 @@ export class SoundManager {
     if (pr && pr.catch) pr.catch(() => { /* czeka na gest użytkownika */ });
   }
 
-  // level: 1 = ekran tytułowy, MUSIC.gameLevel = cicho w tle podczas gry
+  // level: 1 = ekran tytułowy
   playMusic(level = 1) {
     if (!this.music) return;
+    if (this.musicKeepAlive) { try { this.music.currentTime = 0; } catch (e) { /* jeszcze nie wczytane */ } }
     this.musicWanted = true;
+    this.musicKeepAlive = false;
     this.musicLevel = level;
     clearInterval(this._fadeIv); clearTimeout(this._fadeTo);
     if (this.musicGain) {
@@ -84,6 +101,7 @@ export class SoundManager {
     this.music.volume = MUSIC.volume * (this.musicGain ? 1 : level);
     this.music.muted = this.muted;
     if (this.musicEnabled && this.music.paused) this._playMusicEl();
+    else if (!this.musicEnabled && !this.music.paused) this.music.pause(); // koniec bezgłośnego podtrzymania
   }
 
   // przycisk MUZYKA na ekranie tytułowym (wybór zapamiętywany)
@@ -92,7 +110,7 @@ export class SoundManager {
     this.musicEnabled = !this.musicEnabled;
     try { localStorage.setItem('blackcock_music', this.musicEnabled ? '1' : '0'); } catch (e) { /* brak storage */ }
     if (this.musicEnabled) { if (this.musicWanted) this.playMusic(this.musicLevel ?? 1); }
-    else this.music.pause();
+    else if (!this.musicKeepAlive) this.music.pause();
     return this.musicEnabled;
   }
 
@@ -123,7 +141,11 @@ export class SoundManager {
     if (!a) return;
     this.musicWanted = false;
     clearInterval(this._fadeIv); clearTimeout(this._fadeTo);
-    if (a.paused) return;
+    if (a.paused) {
+      // muzyka wyłączona albo jeszcze nie ruszyła: i tak puszczamy element bezgłośnie (patrz niżej)
+      if (this.musicGain) { this.musicGain.gain.cancelScheduledValues(this.ctx.currentTime); this.musicGain.gain.value = 0; this.musicKeepAlive = true; this._playMusicEl(); }
+      return;
+    }
     if (this.musicGain) {
       const g = this.musicGain.gain, t = this.ctx.currentTime;
       g.cancelScheduledValues(t); g.setValueAtTime(g.value, t); g.linearRampToValueAtTime(0, t + sec);
@@ -135,7 +157,15 @@ export class SoundManager {
         if (k >= 1) clearInterval(this._fadeIv);
       }, 50);
     }
-    this._fadeTo = setTimeout(() => { if (!this.musicWanted) { a.pause(); a.currentTime = 0; } }, sec * 1000 + 80);
+    // Gdy muzyka idzie przez Web Audio, po wyciszeniu NIE zatrzymujemy elementu – gra dalej
+    // z głośnością 0. Zatrzymanie <audio> na telefonie zmienia tryb dźwięku (iPhone przechodzi
+    // na tryb respektujący wyciszenie, Android oddaje fokus audio) i efekty gry cichną albo rwą się.
+    this.musicKeepAlive = !!this.musicGain;
+    this._fadeTo = setTimeout(() => {
+      if (this.musicWanted) return;
+      if (this.musicKeepAlive) { this.musicGain.gain.cancelScheduledValues(this.ctx.currentTime); this.musicGain.gain.value = 0; }
+      else { a.pause(); a.currentTime = 0; }
+    }, sec * 1000 + 80);
   }
 
   toggleMute() {
@@ -271,7 +301,6 @@ export class SoundManager {
       o.start(st); lfo.start(st); o.stop(st + dur + 0.05); lfo.stop(st + dur + 0.05);
     }
   }
-  // Gdakanie: krótkie impulsy FM o opadającej wysokości.
   // pęknięcie serduszka: ostry trzask szumu + opadający "krak" + głuche tąpnięcie
   _crack(t) {
     const c = this.ctx;
@@ -308,6 +337,7 @@ export class SoundManager {
     }
   }
 
+  // Gdakanie: krótkie impulsy FM o opadającej wysokości.
   _cluck(t, o = {}) {
     const n = o.count || 3;
     const base = o.pitch || 1;
