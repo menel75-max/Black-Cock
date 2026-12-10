@@ -136,17 +136,19 @@ export const HEN_TYPES = {
 export const HEN_WALK_CROP = { x0: 0.10, x1: 0.88, y0: 0.0, y1: 0.66, bellyY: 0.52, bellyRy: 0.12 };
 
 // Opcjonalne pliki dźwiękowe (mp3/ogg/wav). null = dźwięk generowany proceduralnie.
-// Muzyka ekranu tytułowego i instrukcji (pętla), wyciszana przy starcie gry.
+// Muzyka (pętla): pełna głośność na ekranie tytułowym i w instrukcji, cicho w tle podczas gry.
 export const MUSIC = {
   file: 'assets/music/czarny_kogut.mp3',
   volume: 0.7,
-  fadeOut: 2.5,   // ile sekund trwa wyciszanie po kliknięciu GRAJ
+  fadeOut: 2.5,   // ile sekund trwa ściszanie do tła po kliknięciu GRAJ
+  gameLevel: 0.28, // głośność muzyki w tle podczas gry (względem ekranu tytułowego)
+  duck: 0.25,     // na czas KUKURYKU muzyka cichnie do tej części poziomu tła
 };
 
 // Głosy zwierząt – wspólny kanał bez nakładania się. fallback = dźwięk proceduralny,
 // gdy pliku brak (count/pitch to jego parametry).
 export const VOICE_SOUNDS = {
-  crow:       { fallback: 'crow', vol: 0.9 },
+  crow:       { fallback: 'crow', vol: 1.0 },
   henCalm:    { fallback: 'cluck', count: 3, pitch: 1.0, vol: 0.8, idleGap: 2.5 }, // tło: tylko po chwili ciszy
   henExcited: { fallback: 'cluck', count: 5, pitch: 1.4, vol: 0.9 },
   foxYip:     { fallback: 'yip', vol: 1 },      // szczeknięcie lisa (proceduralne)

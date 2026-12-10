@@ -1,5 +1,5 @@
 // Główna pętla gry, stany, punktacja, fale.
-import { WORLD_W, WORLD_H, TUNING, NEST_SPOTS, SOLITARY, SIZES, COOP, FARMER_GATE, PLAYER_START, NEST_AVOID, depthScale } from './config.js';
+import { WORLD_W, WORLD_H, MUSIC, TUNING, NEST_SPOTS, SOLITARY, SIZES, COOP, FARMER_GATE, PLAYER_START, NEST_AVOID, depthScale } from './config.js';
 import { loadAssets } from './Assets.js';
 import { SoundManager } from './SoundManager.js';
 import { Input } from './Input.js';
@@ -111,7 +111,7 @@ export class Game {
 
   start() {
     this.sound.unlock();
-    this.sound.fadeOutMusic();
+    this.sound.setMusicLevel(MUSIC.gameLevel, MUSIC.fadeOut);
     this.sound.play('click');
     this.clearEntities();
     this.score = 0;
@@ -358,7 +358,7 @@ export class Game {
     if (this.crowCd > 0 || p.state !== 'free' || p.airborne) { this.sound.play('click'); return; }
     this.crowCd = TUNING.crowCooldown;
     p.startCrow();
-    this.sound.play('crow', { queue: true });
+    this.sound.play('crow', { priority: true }); // gracz ma pierwszeństwo – pianie zawsze słychać
     if (!this.crowRing) { this.crowRing = new PIXI.Graphics(); this.world.groundFx.addChild(this.crowRing); }
     Object.assign(this.crowRing, { t: 0, cx: p.x, cy: p.y });
     this.fx.notes(p.x, p.y - 100, 6);

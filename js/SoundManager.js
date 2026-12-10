@@ -59,7 +59,7 @@ export class SoundManager {
     try {
       const src = this.ctx.createMediaElementSource(this.music);
       this.musicGain = this.ctx.createGain();
-      this.musicGain.gain.value = this.musicWanted ? 1 : 0;
+      this.musicGain.gain.value = this.musicWanted ? (this.musicLevel ?? 1) : 0;
       this.music.volume = MUSIC.volume;
       src.connect(this.musicGain).connect(this.ctx.destination);
     } catch (e) { this.musicGain = null; }
@@ -70,20 +70,43 @@ export class SoundManager {
     if (pr && pr.catch) pr.catch(() => { /* czeka na gest użytkownika */ });
   }
 
-  playMusic() {
+  // level: 1 = ekran tytułowy, MUSIC.gameLevel = cicho w tle podczas gry
+  playMusic(level = 1) {
     if (!this.music) return;
     this.musicWanted = true;
+    this.musicLevel = level;
     clearInterval(this._fadeIv); clearTimeout(this._fadeTo);
     if (this.musicGain) {
       const g = this.musicGain.gain, t = this.ctx.currentTime;
-      g.cancelScheduledValues(t); g.setValueAtTime(1, t);
+      g.cancelScheduledValues(t); g.setValueAtTime(level, t);
     }
-    this.music.volume = MUSIC.volume;
+    this.music.volume = MUSIC.volume * (this.musicGain ? 1 : level);
     this.music.muted = this.muted;
     if (this.music.paused) this._playMusicEl();
   }
 
-  // stopniowe wyciszenie i zatrzymanie (start gry)
+  // płynna zmiana głośności muzyki (np. ściszenie do tła przy starcie gry)
+  setMusicLevel(level, sec = 1) {
+    if (!this.music) return;
+    this.musicLevel = level;
+    if (!this.musicWanted || this.music.paused) { this.playMusic(level); return; }
+    if (this.musicGain) {
+      const g = this.musicGain.gain, t = this.ctx.currentTime;
+      g.cancelScheduledValues(t); g.setValueAtTime(g.value, t); g.linearRampToValueAtTime(level, t + sec);
+    } else this.music.volume = MUSIC.volume * level;
+  }
+
+  // chwilowe przyciszenie muzyki pod pianie koguta, potem powrót do poziomu tła
+  duckMusic(dur) {
+    if (!this.musicGain || !this.musicWanted) return;
+    const g = this.musicGain.gain, t = this.ctx.currentTime, lv = this.musicLevel ?? 1;
+    g.cancelScheduledValues(t); g.setValueAtTime(g.value, t);
+    g.linearRampToValueAtTime(lv * MUSIC.duck, t + 0.12);
+    g.setValueAtTime(lv * MUSIC.duck, t + dur);
+    g.linearRampToValueAtTime(lv, t + dur + 0.8);
+  }
+
+  // stopniowe wyciszenie i zatrzymanie
   fadeOutMusic(sec = MUSIC.fadeOut) {
     const a = this.music;
     if (!a) return;
@@ -157,12 +180,18 @@ export class SoundManager {
     s.buffer = buf;
     const g = this.ctx.createGain(); g.gain.value = vol;
     s.connect(g).connect(this.master); s.start();
+    this._lastSrc = s;
     return buf.duration;
   }
 
   // Kanał głosów: jeden dźwięk naraz, bez przerywania.
+  // Wyjątek: opts.priority (KUKURYKU gracza) ucina bieżący głos i przycisza muzykę.
   _voice(name, opts) {
     const now = this.ctx.currentTime;
+    if (opts.priority && now < this.voiceUntil) {
+      try { this.voiceSrc && this.voiceSrc.stop(); } catch (e) { /* już skończony */ }
+      this.voiceUntil = 0; this.voiceQueued = null;
+    }
     if (now < this.voiceUntil) {
       if (opts.queue && !this.voiceQueued && this.voiceUntil - now < 3.5) this.voiceQueued = name;
       return;
@@ -170,6 +199,7 @@ export class SoundManager {
     const def = VOICE_SOUNDS[name];
     if (def.idleGap && now - this.voiceUntil < def.idleGap) return;
     let dur;
+    this._lastSrc = null;
     if (this.buffers[name]) dur = this._playBuf(name, opts.vol ?? def.vol ?? 1);
     else {
       // brak pliku – proceduralny zamiennik o znanej długości
@@ -178,7 +208,9 @@ export class SoundManager {
       fn.call(this, now, { ...def, ...opts });
       dur = def.fallback === 'crow' ? 0.9 : def.fallback === 'yip' ? 0.35 : (def.count || 3) * 0.13 + 0.15;
     }
+    this.voiceSrc = this._lastSrc;
     this.voiceUntil = now + dur + 0.05;
+    if (opts.priority) this.duckMusic(dur);
     clearTimeout(this._voiceTimer);
     this._voiceTimer = setTimeout(() => {
       const q = this.voiceQueued; this.voiceQueued = null;

@@ -113,7 +113,7 @@ Rodzaje kur (klatki, szansa pojawienia się, grafika na gnieździe) są w `HEN_T
 
 ## Dźwięki
 
-**Muzyka:** `assets/music/czarny_kogut.mp3` gra w pętli na ekranie tytułowym i na planszy instrukcji, a po kliknięciu GRAJ płynnie się wycisza (ok. 2,5 s). Po powrocie do menu zaczyna grać od nowa. Przeglądarki zwykle blokują dźwięk przed pierwszą interakcją, więc jeśli nie ruszy sama po załadowaniu, włączy się przy pierwszym dotknięciu lub klawiszu. Plik, głośność i czas wyciszania są w `MUSIC` w `config.js`.
+**Muzyka:** `assets/music/czarny_kogut.mp3` gra w pętli: głośno na ekranie tytułowym i w instrukcji, a po kliknięciu GRAJ płynnie ścisza się do cichego tła i gra dalej przez całą rozgrywkę. Przeglądarki zwykle blokują dźwięk przed pierwszą interakcją, więc jeśli muzyka nie ruszy sama po załadowaniu, włączy się przy pierwszym dotknięciu lub klawiszu. Plik, głośność tła i czas ściszania są w `MUSIC` w `config.js`.
 
 Głosy zwierząt to pliki w `assets/sfx/`:
 
@@ -123,7 +123,7 @@ Głosy zwierząt to pliki w `assets/sfx/`:
 | `cluck_calm1–4.mp3` | spokojne gdakanie kur chodzących i siedzących na gniazdach (losowy fragment) |
 | `cluck_excited.mp3` | gdacząca kura (akcja, obrażona kura, kura porwana przez lisa, złapany kogut) |
 
-Te dźwięki grają na **jednym kanale**: nigdy na siebie nie nachodzą, pierwszy włączony wybrzmiewa do końca, a kolejne w tym czasie są pomijane. Pianie nie przepada – czeka i zagra zaraz po bieżącym dźwięku. Spokojne gdakanie odzywa się dopiero po chwili ciszy. Ustawienia są w `VOICE_SOUNDS` w `config.js`.
+Te dźwięki grają na **jednym kanale**: nigdy na siebie nie nachodzą, pierwszy włączony wybrzmiewa do końca, a kolejne w tym czasie są pomijane. Wyjątkiem jest **KUKURYKU gracza** – ma pierwszeństwo: ucina bieżące gdakanie, a muzyka na czas piania mocno cichnie (`MUSIC.duck`), żeby wołanie o pomoc (np. na lisa) było zawsze słychać. Spokojne gdakanie odzywa się dopiero po chwili ciszy. Ustawienia są w `VOICE_SOUNDS` w `config.js`.
 
 Pozostałe efekty (sprężyna, bębenek, syrena, pomruki, tupot butów, kłódka…) są generowane proceduralnie. Każdy można podmienić plikiem, wpisując ścieżkę w `SFX_FILES` w `config.js` (można podać tablicę plików – gra losuje jeden), np.:
 
