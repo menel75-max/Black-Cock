@@ -32,7 +32,12 @@ export class Nest {
   get free() { return this.state === 'empty' && !this.hen; }
 
   reserve(hen) { this.hen = hen; }
-  release(hen) { if (this.hen === hen) this.hen = null; if (this.state === 'occupied') this.state = 'empty'; this.sprite.visible = true; }
+  release(hen) {
+    if (this.hen !== hen) return; // gniazdo zajęła już inna kura
+    this.hen = null;
+    if (this.state === 'occupied') this.state = 'empty';
+    this.sprite.visible = true;
+  }
 
   occupy(hen) { this.hen = hen; this.state = 'occupied'; this.sprite.visible = false; }
 

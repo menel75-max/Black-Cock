@@ -30,6 +30,7 @@ Pełny opis sterowania i zasad jest też w grze: przycisk **INSTRUKCJA** w prawy
 | Ruch | WSAD / strzałki | joystick (prawy dolny róg) |
 | Grzmotanie kur | SPACJA / Enter / E | okrągły przycisk (lewy dolny róg) |
 | KUKURYKU | C / Q | żółty przycisk nad GRZMOT (odnawia się 15 s) |
+| SKOK | J / X / Shift | niebieski przycisk obok GRZMOT |
 | Pełny ekran | ⛶ w HUD (włącza się sam po kliknięciu GRAJ) | |
 | Ucieczka z akcji | dowolny ruch | ruch joystickiem |
 | Karcer | szybko klikaj SPACJĘ | szybko stukaj przycisk |
@@ -39,12 +40,15 @@ Pełny opis sterowania i zasad jest też w grze: przycisk **INSTRUKCJA** w prawy
 
 1. Na wybiegu losowo rozstawione są puste gniazda (część w ustronnych miejscach). Z kurnika co chwilę wychodzi kura (brązowa albo biała), po drodze dziobie ziarno, idzie do wolnego gniazda i siada na nim (nad nią pojawia się ♥).
 2. Podejdź do niej i włącz akcję specjalną. Trwa ona ok. 2,5 s. Kura zrywa się z gniazda, a w gnieździe zostają jajka. Po chwili jajka się trzęsą, wyskakują z gniazda, pękają (kurczak w skorupce) i wybiegają z nich kurczaki (punkty!). Dotknięcie biegającego kurczaka daje bonus.
-3. **KUKURYKU!** Kogut pieje z zachwytu: kury w zasięgu podskakują, siedzące czekają dłużej, a idące biegną szybciej do gniazda najbliżej koguta. Z kurnika od razu wybiega nowa kura. Ale uwaga: gospodarz na wybiegu słyszy pianie i idzie sprawdzić, co się dzieje.
-4. Co kilkanaście sekund na wybieg wchodzi **gospodarz**. Ma stożek wzroku (żółty). Jeśli przyłapie cię w trakcie akcji, zaczyna się pościg (stożek robi się czerwony, nad głową pojawia się „!”).
-5. Uciekaj i kluczyj. Stóg siana, taczka i karcer zasłaniają widok. Po ok. 7,5 s albo po ok. 2,8 s bez kontaktu wzrokowego gospodarz odpuszcza.
-6. Złapany kogut ląduje w **karcerze**: tracisz życie. Klikaj, żeby szybciej się wyrwać. Po 3 odsiadkach gra się kończy.
-7. Co 400 punktów zaczyna się nowa **fala**: dodatkowe gniazdo, więcej kur, częstsze wizyty, szybszy i bardziej czujny gospodarz.
-8. Kura, która za długo czeka na gnieździe, obraża się i wraca do kurnika (♥ zaczyna migać na pomarańczowo).
+3. **SKOK** – kogut przeskakuje niskie przeszkody (taczka, koryta, balie, kamienie; flaga `jumpable` w `OBSTACLES`). W locie gospodarz go nie złapie. Stogu siana, karceru i płotu nie przeskoczy.
+4. **Lis** zakrada się zza płotu, gdy gospodarza nie ma w obejściu: przeskakuje płot, skrada się do kury na gnieździe, porywa ją w pysku i ucieka z powrotem za płot. KUKURYKU z bliska (`foxScareDist`) przegania lisa – puszcza kurę, a gracz dostaje punkty. Gdy wraca gospodarz, lis też ucieka. Miejsca wejścia lisa są w `FOX_GATES`.
+5. **Wibracje:** GRZMOT wibruje telefonem przez cały czas akcji (Android; iPhone nie obsługuje wibracji ze stron WWW). Wyłączysz to w `TUNING.vibrate`.
+6. **KUKURYKU!** Kogut pieje z zachwytu: kury w zasięgu podskakują, siedzące czekają dłużej, a idące biegną szybciej do gniazda najbliżej koguta. Z kurnika od razu wybiega nowa kura. Ale uwaga: gospodarz na wybiegu słyszy pianie i idzie sprawdzić, co się dzieje.
+7. Co kilkanaście sekund na wybieg wchodzi **gospodarz**. Ma stożek wzroku (żółty). Jeśli przyłapie cię w trakcie akcji, zaczyna się pościg (stożek robi się czerwony, nad głową pojawia się „!”).
+8. Uciekaj i kluczyj. Stóg siana, taczka i karcer zasłaniają widok. Po ok. 7,5 s albo po ok. 2,8 s bez kontaktu wzrokowego gospodarz odpuszcza.
+9. Złapany kogut ląduje w **karcerze**: tracisz życie. Klikaj, żeby szybciej się wyrwać. Po 3 odsiadkach gra się kończy.
+10. Co 400 punktów zaczyna się nowa **fala**: dodatkowe gniazdo, więcej kur, częstsze wizyty, szybszy i bardziej czujny gospodarz.
+11. Kura, która za długo czeka na gnieździe, obraża się i wraca do kurnika (♥ zaczyna migać na pomarańczowo).
 
 ## Struktura projektu
 
@@ -63,6 +67,7 @@ js/
   Hen.js            – kura brązowa/biała (wyjście → gniazdo → akcja → powrót)
   Nest.js           – gniazda i jajka (wyklucie: jajko → kurczak w skorupce → kurczak)
   Chick.js          – kurczak
+  Fox.js            – lis (wizyty pod nieobecność gospodarza, skradanie, porywanie kur, ucieczka)
   Farmer.js         – gospodarz (obchód, sypanie ziarna, stożek wzroku, pościg, niesienie do karceru)
   Particles.js      – kurz, pióra, serduszka, gwiazdki, pot, ziarno, skorupki
   SoundManager.js   – dźwięki: pliki + proceduralne SFX (Web Audio), kanał głosów bez nakładania
@@ -84,9 +89,12 @@ Wrzuć pliki PNG (z przezroczystym tłem) do `assets/` pod tymi nazwami:
 | `chick.png` | kurczak |
 | `rooster_side.png` / `rooster_front.png` / `rooster_back.png` | *(opcjonalnie)* kogut bokiem (w prawo), przodem (ruch w dół), tyłem (ruch w górę) |
 | `rooster_crow.png` | *(opcjonalnie)* piejący kogut (KUKURYKU) |
+| `rooster_jump.png` / `rooster_fly.png` / `rooster_fly_back.png` | *(opcjonalnie)* skok: odbicie i lądowanie, lot bokiem, lot w głąb ekranu |
 | `farmer_side1.png` + `farmer_side2.png` | *(opcjonalnie)* gospodarz idący bokiem, dwie klatki kroku na zmianę |
 | `farmer_front.png` | *(opcjonalnie)* gospodarz idący przodem / stojący |
 | `farmer_run.png` | *(opcjonalnie)* gospodarz w pościgu |
+| `farmer_back1.png` + `farmer_back2.png` | *(opcjonalnie)* gospodarz idący tyłem (w górę ekranu) |
+| `fox_walk/lick/sneak/crouch/crawl/run1/run2/jump/land.png` | lis: chód, oblizywanie, skradanie, przyczajenie, pełzanie, bieg (2 klatki), skok, odbicie. Wysokości kadrów w `ANIM.fox` (`hs`) |
 | `hen_brown_side/front/happy/curious.png` | *(opcjonalnie)* brązowa kura: bokiem, przodem (dziobanie), trzepot, zaciekawiona pianiem |
 | `hen_white_side/peck/panic/curious.png` | *(opcjonalnie)* biała kura: bokiem, dziobanie, trzepot, zaciekawiona pianiem |
 | `nest_empty.png` / `nest_eggs.png` | puste gniazdo / gniazdo z jajkami |
@@ -109,9 +117,9 @@ Głosy zwierząt to pliki w `assets/sfx/`:
 
 | Plik | Kiedy |
 |---|---|
-| `crow.mp3` | pianie koguta (KUKURYKU, start gry, udana akcja, nowa fala, wyjście z karceru) |
+| `crow.mp3` | pianie koguta – tylko po wciśnięciu KUKURYKU |
 | `cluck_calm1–4.mp3` | spokojne gdakanie kur chodzących i siedzących na gniazdach (losowy fragment) |
-| `cluck_excited.mp3` | gdacząca kura (akcja, obrażona kura, złapany kogut) |
+| `cluck_excited.mp3` | gdacząca kura (akcja, obrażona kura, kura porwana przez lisa, złapany kogut) |
 
 Te dźwięki grają na **jednym kanale**: nigdy na siebie nie nachodzą, pierwszy włączony wybrzmiewa do końca, a kolejne w tym czasie są pomijane. Pianie nie przepada – czeka i zagra zaraz po bieżącym dźwięku. Spokojne gdakanie odzywa się dopiero po chwili ciszy. Ustawienia są w `VOICE_SOUNDS` w `config.js`.
 

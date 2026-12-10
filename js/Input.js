@@ -1,4 +1,4 @@
-// Klawiatura (WSAD / strzałki / spacja) + wirtualny joystick + przycisk akcji.
+// Klawiatura (WSAD / strzałki / spacja / C / J) + wirtualny joystick + przycisk akcji.
 export class Input {
   constructor() {
     this.keys = new Set();
@@ -12,6 +12,7 @@ export class Input {
       if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(k)) e.preventDefault();
       if (k === 'Space' || k === 'Enter' || k === 'KeyE') { if (!e.repeat) this._action = true; }
       if ((k === 'KeyC' || k === 'KeyQ') && !e.repeat) this._crow = true;
+      if ((k === 'KeyJ' || k === 'KeyX' || k === 'ShiftLeft' || k === 'ShiftRight') && !e.repeat) this._jump = true;
       if ((k === 'Escape' || k === 'KeyP') && this.onPause) this.onPause();
       this.keys.add(k);
     });
@@ -21,6 +22,8 @@ export class Input {
 
   pressAction() { this._action = true; }
   pressCrow() { this._crow = true; }
+  pressJump() { this._jump = true; }
+  consumeJump() { const a = this._jump; this._jump = false; return a; }
   consumeCrow() { const a = this._crow; this._crow = false; return a; }
   consumeAction() { const a = this._action; this._action = false; return a; }
 

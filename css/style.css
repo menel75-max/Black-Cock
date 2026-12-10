@@ -146,7 +146,6 @@ button.round {
 }
 .crow .icon { position: relative; display: block; width: calc(var(--u) * 4.4); height: calc(var(--u) * 4.4); }
 .crow .icon img { width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(2px 2px 0 rgba(0,0,0,.6)); }
-.crow .icon .note { position: absolute; right: calc(var(--u) * -1.1); top: calc(var(--u) * -0.9); font-size: calc(var(--u) * 2.4); color: #ffe14a; text-shadow: 2px 2px 0 #000, -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000; }
 .crow #crowLabel { font-size: calc(var(--u) * 1.05); text-shadow: 2px 2px 0 #000, -1px -1px 0 #000; letter-spacing: .5px; }
 .crow .ring { position: absolute; inset: calc(var(--u) * -0.5); width: calc(100% + var(--u)); height: calc(100% + var(--u)); transform: rotate(-90deg); pointer-events: none; }
 .crow .ring circle { fill: none; stroke: #ffe14a; stroke-width: 7; stroke-linecap: round; stroke-dasharray: 289; stroke-dashoffset: calc(289 * var(--p)); filter: drop-shadow(0 0 3px #000); }
@@ -187,3 +186,20 @@ kbd { display: inline-block; min-width: 1.6em; text-align: center; font-family: 
 .rules img { flex: none; width: calc(var(--u) * 5.5); height: calc(var(--u) * 5.5); object-fit: contain; filter: drop-shadow(2px 2px 0 rgba(0,0,0,.35)); }
 .howtoFoot { display: flex; justify-content: center; padding: calc(var(--u) * .9) 0 calc(var(--u) * 1.4); border-top: calc(var(--u) * .25) solid #000; background: #ffe9a8; }
 #howtoPlay { font-size: calc(var(--u) * 3.4); animation: pulse 1s infinite; }
+
+/* ---------- SKOK */
+.jump {
+  --p: 0; position: absolute; left: calc(var(--u) * 16.5); bottom: calc(var(--u) * 2.2);
+  width: calc(var(--u) * 8.5); height: calc(var(--u) * 8.5); border-radius: 50%; cursor: pointer; touch-action: none;
+  border: calc(var(--u) * 0.3) solid rgba(0,0,0,.8); color: #fff; opacity: .9;
+  background: radial-gradient(circle at 35% 30%, #d8f0ff, #3a8ee0 70%);
+  display: flex; flex-direction: column; align-items: center; justify-content: center; transition: transform .1s, opacity .2s;
+}
+.jump .icon { display: block; width: calc(var(--u) * 4.4); height: calc(var(--u) * 4.4); }
+.jump .icon img { width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(2px 2px 0 rgba(0,0,0,.6)); }
+.jump #jumpLabel { font-size: calc(var(--u) * 1.2); text-shadow: 2px 2px 0 #000, -1px -1px 0 #000; letter-spacing: 1px; }
+.jump .ring { position: absolute; inset: calc(var(--u) * -0.5); width: calc(100% + var(--u)); height: calc(100% + var(--u)); transform: rotate(-90deg); pointer-events: none; }
+.jump .ring circle { fill: none; stroke: #9fe0ff; stroke-width: 7; stroke-linecap: round; stroke-dasharray: 289; stroke-dashoffset: calc(289 * var(--p)); filter: drop-shadow(0 0 3px #000); }
+.jump.cooling { opacity: .7; background: radial-gradient(circle at 35% 30%, rgba(120,130,140,.75), rgba(30,40,50,.7) 70%); }
+.jump.cooling .icon { filter: grayscale(1); }
+.jump.pressed { transform: scale(.88); }

@@ -10,6 +10,7 @@ import { Player } from './Player.js';
 import { Hen } from './Hen.js';
 import { Nest } from './Nest.js';
 import { Farmer } from './Farmer.js';
+import { Fox } from './Fox.js';
 
 const PIXI = window.PIXI;
 const rand = (a, b) => a + Math.random() * (b - a);
@@ -89,6 +90,9 @@ export class Game {
   clearEntities() {
     if (this.player) this.player.destroy();
     if (this.farmer) { this.farmer.cone.destroy(); this.farmer.destroy(); }
+    if (this.fox) this.fox.destroy();
+    this.fox = null;
+    this.vibrate(0);
     for (const h of this.hens || []) { h.ring.destroy(); h.destroy(); }
     for (const c of this.chicks || []) if (c.alive) c.destroy();
     for (const p of this.popups || []) p.destroy();
@@ -110,20 +114,21 @@ export class Game {
     this.wave = 1;
     this.maxLives = TUNING.lives;
     this.lives = TUNING.lives;
-    this.stats = { hens: 0, chicks: 0, jailed: 0, missed: 0 };
+    this.stats = { hens: 0, chicks: 0, jailed: 0, missed: 0, foxes: 0, lost: 0 };
     this.henT = 1.5;
     this.jailT = 0;
     this.overT = 0;
     this.shakeT = 0;
     this.crowCd = 0;
+    this.jumpCd = 0;
     this.placeNests(TUNING.nests);
     this.player = new Player(this);
     this.farmer = new Farmer(this);
+    this.fox = new Fox(this);
     this.state = 'play';
     this.ui._lives = -1;
     this.ui.screen('play');
     this.ui.updateHud(this);
-    setTimeout(() => this.sound.play('crow'), 250);
     this.ui.toast('Znajdź kury na gniazdach!', 'info');
   }
 
@@ -202,13 +207,15 @@ export class Game {
     for (const c of this.chicks) c.update(dt);
     this.chicks = this.chicks.filter((c) => c.alive);
     this.updateCrow(dt, input.consumeCrow());
+    this.updateJump(dt, input.consumeJump());
     this.farmer.update(dt);
+    this.fox.update(dt);
     this.fx.update(dt);
 
     // --- akcja specjalna
     this.progress.clear();
     const pressed = input.consumeAction();
-    if (p.state === 'free') {
+    if (p.state === 'free' && !p.airborne) {
       const hen = this.nearestHen();
       if (hen) hen.showRing(true);
       this.ui.setAction(hen ? 'ready' : 'idle');
@@ -230,7 +237,7 @@ export class Game {
     if (w > this.wave) {
       this.wave = w;
       this.ui.toast('FALA ' + w + '! Gospodarz czujniejszy…', 'info');
-      this.sound.play('crow', { queue: true });
+      this.sound.play('point');
       if (this.nests.length < TUNING.nestsMax) { this.placeNests(1); this.ui.toast('Nowe gniazdo!', 'ok'); }
     }
 
@@ -268,6 +275,10 @@ export class Game {
     this.sound.play('whoosh');
     this.sound.play('henExcited');
     this.fx.bigDust(hen.x, hen.y, 8);
+    // wibracje przez cały czas grzmotania
+    const pat = [];
+    for (let t = 0; t < TUNING.actionTime * 1000; t += 130) pat.push(70, 60);
+    this.vibrate(pat);
   }
 
   updateAction(dt) {
@@ -306,6 +317,7 @@ export class Game {
     const hen = p.target;
     if (hen && hen.alive) hen.cancelMating();
     p.endAction();
+    this.vibrate(0);
     this.sound.play('henExcited');
   }
 
@@ -317,7 +329,7 @@ export class Game {
     this.addScore(TUNING.pointsPerHen, hen.x, hen.y - 90);
     this.fx.stars(hen.x, hen.y - 40, 7);
     this.fx.feathers(hen.x, hen.y - 40, 6, hen.def.feathers === 'brown');
-    this.sound.play('crow', { queue: true });
+    this.vibrate([180]);
   }
 
   // ------------------------------------------------------------ KUKURYKU
@@ -339,7 +351,7 @@ export class Game {
       }
     }
     if (!pressed) return;
-    if (this.crowCd > 0 || p.state !== 'free') { this.sound.play('click'); return; }
+    if (this.crowCd > 0 || p.state !== 'free' || p.airborne) { this.sound.play('click'); return; }
     this.crowCd = TUNING.crowCooldown;
     p.startCrow();
     this.sound.play('crow', { queue: true });
@@ -354,7 +366,31 @@ export class Game {
     this.henT = Math.min(this.henT, 0.6); // z kurnika zaraz wybiegnie kolejna
     const f = this.farmer;
     if (f.onField && f.distTo(p) < TUNING.crowHearDist) f.investigate(p.x, p.y);
+    // lis w pobliżu ucieka (i puszcza kurę)
+    const fox = this.fox;
+    if (fox.active && fox.distTo(p) < TUNING.foxScareDist && fox.scare('rooster')) return;
+    if (fox.active && fox.state !== 'exit' && fox.state !== 'jumpOut') this.ui.toast('Za daleko od lisa! Podbiegnij bliżej', 'warn');
     this.ui.toast(n ? 'KUKURYKU! Kury zachwycone!' : 'KUKURYKU!', 'ok');
+  }
+
+  // ------------------------------------------------------------ SKOK
+  updateJump(dt, pressed) {
+    const p = this.player;
+    if (this.jumpCd > 0) this.jumpCd = Math.max(0, this.jumpCd - dt);
+    const can = p.state === 'free' && !p.airborne && !(p.crowT > 0);
+    this.ui.setJump(this.jumpCd / TUNING.jumpCooldown, can && this.jumpCd <= 0);
+    if (!pressed || !can || this.jumpCd > 0) return;
+    this.jumpCd = TUNING.jumpCooldown;
+    p.startJump(this.input.move.x, this.input.move.y);
+    this.sound.play('whoosh');
+    this.sound.play('boing');
+  }
+
+  vibrate(pattern) {
+    if (!TUNING.vibrate || !navigator.vibrate) return;
+    if (pattern === 0 && !this._vibrating) return;
+    this._vibrating = pattern !== 0;
+    try { navigator.vibrate(pattern); } catch (e) { /* brak wsparcia */ }
   }
 
   // ------------------------------------------------------------ gospodarz / karcer
@@ -371,6 +407,7 @@ export class Game {
   onCaught() {
     this.root.classList.remove('chase');
     this.ui.toast('Złapany!', 'danger');
+    this.vibrate([300]);
     this.sound.play('henExcited');
     this.fx.feathers(this.player.x, this.player.y - 60, 10);
     this.shakeT = 0.4;
@@ -413,7 +450,7 @@ export class Game {
       this.fx.bigDust(sol.x - 40, sol.collider.y1 + 30, 8);
       this.fx.feathers(sol.x - 40, sol.collider.y1, 6);
       this.sound.play('lock');
-      setTimeout(() => this.sound.play('crow', { queue: true }), 200);
+      this.sound.play('whoosh');
       this.ui.toast('Wolność!', 'ok');
     }
   }

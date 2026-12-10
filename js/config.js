@@ -26,10 +26,25 @@ export const ASSETS = {
   rooster_front: 'assets/rooster_front.png',  // przód (ruch w dół ekranu)
   rooster_back:  'assets/rooster_back.png',   // tył (ruch w górę ekranu)
   rooster_crow:  'assets/rooster_crow.png',   // pianie (KUKURYKU)
+  rooster_jump:  'assets/rooster_jump.png',   // odbicie / lądowanie przy skoku
+  rooster_fly:   'assets/rooster_fly.png',    // lot bokiem
+  rooster_fly_back: 'assets/rooster_fly_back.png', // lot w głąb ekranu (tyłem)
   farmer_side1:  'assets/farmer_side1.png',   // chód bokiem, klatka 1 (patrzy w prawo)
   farmer_side2:  'assets/farmer_side2.png',   // chód bokiem, klatka 2
   farmer_front:  'assets/farmer_front.png',   // chód przodem / stanie
   farmer_run:    'assets/farmer_run.png',     // bieg w pościgu
+  farmer_back1:  'assets/farmer_back1.png',   // chód tyłem, klatka 1
+  farmer_back2:  'assets/farmer_back2.png',   // chód tyłem, klatka 2
+  // --- lis (wszystkie klatki patrzą w prawo)
+  fox_walk:   'assets/fox_walk.png',
+  fox_lick:   'assets/fox_lick.png',    // oblizuje się
+  fox_sneak:  'assets/fox_sneak.png',   // skradanie
+  fox_crouch: 'assets/fox_crouch.png',  // przyczajony
+  fox_crawl:  'assets/fox_crawl.png',   // pełzanie przy ziemi
+  fox_run1:   'assets/fox_run1.png',
+  fox_run2:   'assets/fox_run2.png',
+  fox_jump:   'assets/fox_jump.png',    // skok przez płot
+  fox_land:   'assets/fox_land.png',    // odbicie / lądowanie
   // --- kury (wszystkie klatki patrzą w prawo)
   hen_brown_side:  'assets/hen_brown_side.png',
   hen_brown_front: 'assets/hen_brown_front.png',  // przód / dziobanie
@@ -61,14 +76,27 @@ export const ANIM = {
     back:  { frames: ['rooster_back'],  h: 1.0 },
     panic: { frames: ['rooster'],       h: 1.0 },   // akcja, złapany
     crow:  { frames: ['rooster_crow'], h: 1.06 },   // KUKURYKU!
+    jump:  { frames: ['rooster_jump'], h: 1.32 },   // skok: odbicie / lądowanie
+    fly:   { frames: ['rooster_fly'],  h: 1.28 },   // skok: lot bokiem
+    flyBack: { frames: ['rooster_fly_back'], h: 1.3 }, // skok: lot w górę ekranu
   },
   farmer: {
     side:  { frames: ['farmer_side1', 'farmer_side2'], h: 1.0 },
     front: { frames: ['farmer_front'], h: 1.0 },
-    back:  { frames: ['farmer_side1', 'farmer_side2'], h: 1.0 }, // brak widoku z tyłu – bokiem
+    back:  { frames: ['farmer_back1', 'farmer_back2'], h: 1.0 },
     idle:  { frames: ['farmer_front'], h: 1.0 },
     run:   { frames: ['farmer_run'],   h: 1.0 },
     grab:  { frames: ['farmer'],       h: 1.0 },    // zamykanie w karcerze
+  },
+  // lis: hs = wysokość każdej klatki względem SIZES.fox (kadry mają różne wysokości)
+  fox: {
+    walk:  { frames: ['fox_walk', 'fox_lick'],   hs: [1.0, 0.95] },
+    sneak: { frames: ['fox_sneak', 'fox_walk'],  hs: [0.85, 1.0] },
+    crawl: { frames: ['fox_crawl', 'fox_crouch'], hs: [0.52, 0.69] },
+    crouch: { frames: ['fox_crouch'],            hs: [0.69] },
+    run:   { frames: ['fox_run1', 'fox_run2'],   hs: [1.17, 1.16] },
+    jump:  { frames: ['fox_jump'],               hs: [1.3] },
+    land:  { frames: ['fox_land'],               hs: [1.47] },
   },
 };
 
@@ -114,6 +142,7 @@ export const VOICE_SOUNDS = {
   crow:       { fallback: 'crow', vol: 0.9 },
   henCalm:    { fallback: 'cluck', count: 3, pitch: 1.0, vol: 0.8, idleGap: 2.5 }, // tło: tylko po chwili ciszy
   henExcited: { fallback: 'cluck', count: 5, pitch: 1.4, vol: 0.9 },
+  foxYip:     { fallback: 'yip', vol: 1 },      // szczeknięcie lisa (proceduralne)
 };
 
 export const SFX_FILES = {
@@ -143,6 +172,7 @@ export const SIZES = {
   rooster: 112,
   hen: 80,
   henNest: 106,
+  fox: 86,
   chick: 44,
   farmer: 195,
   coop: 400,
@@ -167,15 +197,16 @@ export const WALK_POLY = [
 ];
 
 // Przeszkody (kolizja + blokowanie linii wzroku). Elipsy przy ziemi lub prostokąty.
+// jumpable: true = kogut może je przeskoczyć (przycisk SKOK).
 export const OBSTACLES = [
   { name: 'stóg siana',   type: 'ellipse', x: 362, y: 522, rx: 88, ry: 32, blocksSight: true },
-  { name: 'balia',        type: 'ellipse', x: 488, y: 494, rx: 46, ry: 18, blocksSight: false },
-  { name: 'koryto L',     type: 'rect', x0: 502, y0: 530, x1: 652, y1: 580, blocksSight: false },
-  { name: 'balia duża',   type: 'ellipse', x: 150, y: 630, rx: 86, ry: 36, blocksSight: false },
+  { name: 'balia',        type: 'ellipse', x: 488, y: 494, rx: 46, ry: 18, blocksSight: false, jumpable: true },
+  { name: 'koryto L',     type: 'rect', x0: 502, y0: 530, x1: 652, y1: 580, blocksSight: false, jumpable: true },
+  { name: 'balia duża',   type: 'ellipse', x: 150, y: 630, rx: 86, ry: 36, blocksSight: false, jumpable: true },
   { name: 'pompa',        type: 'ellipse', x: 815, y: 452, rx: 22, ry: 10, blocksSight: false },
-  { name: 'koryto P',     type: 'rect', x0: 1088, y0: 535, x1: 1238, y1: 592, blocksSight: false },
-  { name: 'taczka',       type: 'rect', x0: 1262, y0: 598, x1: 1455, y1: 664, blocksSight: true },
-  { name: 'kamienie',     type: 'ellipse', x: 105, y: 755, rx: 60, ry: 16, blocksSight: false },
+  { name: 'koryto P',     type: 'rect', x0: 1088, y0: 535, x1: 1238, y1: 592, blocksSight: false, jumpable: true },
+  { name: 'taczka',       type: 'rect', x0: 1262, y0: 598, x1: 1455, y1: 664, blocksSight: true, jumpable: true },
+  { name: 'kamienie',     type: 'ellipse', x: 105, y: 755, rx: 60, ry: 16, blocksSight: false, jumpable: true },
 ];
 
 // Okluzory – wycinki tła (wielokąty), które rysowane są NAD postaciami stojącymi za nimi.
@@ -215,7 +246,7 @@ export const FARMER_WAYPOINTS = [
 
 // Strefy, w których nie stawiamy gniazd (pod przyciskami interfejsu na dole ekranu).
 export const NEST_AVOID = [
-  { x0: 0, y0: 560, x1: 360, y1: 900 },     // przyciski GRZMOT / KUKURYKU
+  { x0: 0, y0: 560, x1: 430, y1: 900 },     // przyciski GRZMOT / KUKURYKU / SKOK
   { x0: 1240, y0: 600, x1: 1600, y1: 900 }, // joystick
 ];
 
@@ -258,4 +289,28 @@ export const TUNING = {
   crowRadius: 520,          // zasięg, w którym kury reagują
   crowHearDist: 560,        // gospodarz słyszy pianie z tej odległości i idzie sprawdzić
   crowFreeze: 1.3,          // kogut stoi w miejscu podczas piania
+  // skok koguta przez niskie przeszkody (jumpable w OBSTACLES)
+  jumpDist: 175,            // długość skoku
+  jumpTime: 0.58,           // czas lotu (s)
+  jumpHeight: 80,           // wysokość łuku
+  jumpCooldown: 1.0,        // odnawianie przycisku SKOK (s)
+  // lis
+  foxFirst: 28,             // pierwsza wizyta lisa (s od startu)
+  foxEvery: [22, 34],       // przerwa między wizytami
+  foxWalk: 95,
+  foxSneak: 60,             // skradanie przy gnieździe
+  foxRun: 225,              // ucieczka bez kury
+  foxRunCarry: 185,         // ucieczka z kurą w pysku (kogut jest szybszy!)
+  foxScareDist: 300,        // KUKURYKU z tej odległości przegania lisa
+  pointsFoxScare: 50,       // punkty za przegonienie lisa
+  vibrate: true,            // wibracje telefonu przy GRZMOCIE
 };
+
+// Miejsca, którymi lis wchodzi na wybieg: out = poza ekranem/za płotem, edge = tuż przed
+// płotem (odbicie), in = lądowanie na wybiegu. Lis przeskakuje edge → in i z powrotem.
+export const FOX_GATES = [
+  { out: { x: -120, y: 520 }, edge: { x: 35, y: 516 },  in: { x: 175, y: 548 } },
+  { out: { x: -120, y: 780 }, edge: { x: -10, y: 770 }, in: { x: 110, y: 820 } },
+  { out: { x: 1730, y: 585 }, edge: { x: 1600, y: 585 }, in: { x: 1500, y: 590 } },
+  { out: { x: 930, y: 300 },  edge: { x: 930, y: 395 },  in: { x: 930, y: 485 }, back: true },
+];

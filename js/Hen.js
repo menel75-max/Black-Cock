@@ -49,6 +49,7 @@ export class Hen extends Entity {
 
   frameKey() {
     if (this.state === 'nest' || this.state === 'mating') return null;
+    if (this.panicT > 0) return 'panic';
     if (this.state === 'celebrate') return 'happy';
     if (this.excitedT > 0 || this.curiousT > 0) return 'curious';
     const f = this.game.farmer;
@@ -63,6 +64,8 @@ export class Hen extends Entity {
     this.clT -= dt;
     if (this.excitedT > 0) this.excitedT -= dt;
     if (this.curiousT > 0) this.curiousT -= dt;
+    if (this.panicT > 0) this.panicT -= dt;
+    if (this.state === 'grabbed') { this.ring.visible = false; return; } // w pysku lisa
     if (this.boostT > 0) this.boostT -= dt;
     if (this.clT <= 0) {
       this.clT = 3 + Math.random() * 5;
@@ -122,7 +125,7 @@ export class Hen extends Entity {
       }
       case 'leave': {
         if (this.excitedT > 0) { this.vx = this.vy = 0; anim = hopping; break; }
-        const arrived = this.steerTo(COOP.door.x, COOP.door.y, TUNING.henSpeed * 1.3, dt, 10);
+        const arrived = this.steerTo(COOP.door.x, COOP.door.y, TUNING.henSpeed * (this.panicT > 0 ? 2.2 : 1.3), dt, 10);
         if (arrived || this.timer > 14) { this.remove(); return; }
         break;
       }
@@ -186,6 +189,27 @@ export class Hen extends Entity {
       if (best && best !== this.nest) { this.nest.release(this); this.nest = best; best.reserve(this); }
       this.boostT = 5; this.pecking = 0;
     }
+  }
+
+  // lis porwał kurę z gniazda – rysuje ją lis, sama kura jest ukryta
+  grabbedByFox() {
+    this.state = 'grabbed';
+    this.nest.release(this);
+    this.bubble.visible = false;
+    this.root.visible = false;
+  }
+
+  // lis upuścił kurę – ucieka z krzykiem do kurnika
+  releasedByFox(x, y) {
+    if (this.game.world.canStand(x, y, this.radius)) { this.x = x; this.y = y; }
+    this.root.visible = true;
+    this.state = 'leave';
+    this.timer = 0;
+    this.panicT = 2.2;
+    this.excitedT = 0.6;
+    this.frameMode = '_';
+    this.squashKick = 1;
+    this.game.sound.play('henExcited');
   }
 
   leave() {

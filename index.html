@@ -34,9 +34,16 @@
       <!-- Przycisk KUKURYKU (nad przyciskiem akcji) -->
       <button id="crowBtn" class="crow hidden" aria-label="Kukuryku">
         <svg class="ring" viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" /></svg>
-        <span class="icon"><img id="crowImg" alt=""><span class="note">♪</span></span>
+        <span class="icon"><img id="crowImg" alt=""></span>
         <span id="crowLabel">KUKURYKU</span>
         <span id="crowCd"></span>
+      </button>
+
+      <!-- SKOK przez przeszkody (obok przycisku akcji) -->
+      <button id="jumpBtn" class="jump hidden" aria-label="Skok">
+        <svg class="ring" viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" /></svg>
+        <span class="icon"><img id="jumpImg" alt=""></span>
+        <span id="jumpLabel">SKOK</span>
       </button>
 
       <!-- Przycisk akcji (lewy dół) -->
@@ -77,7 +84,8 @@
               <table class="keys">
                 <tr><td><b>Ruch</b></td><td><kbd>W</kbd><kbd>S</kbd><kbd>A</kbd><kbd>D</kbd> lub strzałki<br><span class="touch">📱 joystick w prawym dolnym rogu</span></td></tr>
                 <tr><td><b>Grzmotanie</b></td><td><kbd>SPACJA</kbd> / <kbd>E</kbd> / <kbd>ENTER</kbd><br><span class="touch">📱 duży przycisk ♥ w lewym dolnym rogu</span></td></tr>
-                <tr><td><b>Kukuryku</b></td><td><kbd>C</kbd> / <kbd>Q</kbd><br><span class="touch">📱 żółty przycisk ♪ nad przyciskiem ♥</span></td></tr>
+                <tr><td><b>Kukuryku</b></td><td><kbd>C</kbd> / <kbd>Q</kbd><br><span class="touch">📱 żółty przycisk nad przyciskiem ♥</span></td></tr>
+                <tr><td><b>Skok</b></td><td><kbd>J</kbd> / <kbd>X</kbd> / <kbd>SHIFT</kbd><br><span class="touch">📱 niebieski przycisk SKOK obok ♥</span></td></tr>
                 <tr><td><b>Ucieczka z karceru</b></td><td>szybko wciskaj <kbd>SPACJA</kbd> albo ♥</td></tr>
                 <tr><td><b>Pauza</b></td><td><kbd>ESC</kbd> / <kbd>P</kbd> albo ⏸ &nbsp;•&nbsp; 🔊 dźwięk &nbsp;•&nbsp; ⛶ pełny ekran</td></tr>
               </table>
@@ -86,6 +94,7 @@
                 <li><b>+100</b> za każdą obsłużoną kurę</li>
                 <li><b>+25</b> za każdego wyklutego kurczaka</li>
                 <li><b>+15</b> za złapanie biegającego kurczaka</li>
+                <li><b>+50</b> za przegonienie lisa</li>
                 <li>Co <b>400</b> pkt nowa fala: gospodarz czujniejszy, a na podwórku przybywa gniazd</li>
               </ul>
             </section>
@@ -97,6 +106,8 @@
                 <li><img data-asset="nest_eggs" alt=""><span>Kura zostawia w gnieździe <b>jajka</b>. Po chwili pękają i wybiegają z nich <b>kurczaki</b>. Każdy kurczak to punkty, a złapany dodatkowy bonus.</span></li>
                 <li><img data-asset="rooster_crow" alt=""><span><b>KUKURYKU!</b> Kury w pobliżu patrzą na koguta z zachwytem: te w drodze biegną szybciej do gniazda przy nim, a te na gniazdach dłużej czekają. Przycisk odnawia się po 15&nbsp;s. Uwaga – gospodarz też słyszy pianie i przyjdzie sprawdzić!</span></li>
                 <li><img data-asset="farmer_front" alt=""><span><b>Gospodarz</b> patroluje podwórko. Jeśli w jego polu widzenia przyłapie cię na grzmotaniu, rusza w pościg. Chowaj się za stogiem siana i taczką. Złapany kogut trafia do <b>karceru</b> i traci życie. Masz <b>3 życia</b>.</span></li>
+                <li><img data-asset="rooster_fly" alt=""><span><b>SKOK</b> – kogut przeskakuje niskie przeszkody: taczkę, koryta, balie i kamienie. W locie gospodarz go nie złapie, więc skok pomaga też uciec z pościgu.</span></li>
+                <li><img data-asset="fox_sneak" alt=""><span><b>Lis</b> zakrada się zza płotu, gdy gospodarza nie ma w obejściu, i porywa kury siedzące na gniazdach. Podbiegnij do niego i zapiej <b>KUKURYKU</b> – lis ucieknie, a porwana kura wróci do kurnika. Gdy wraca gospodarz, lis też zmyka.</span></li>
               </ol>
             </section>
           </div>

@@ -37,6 +37,7 @@ export class UI {
       crow: this.$('#crowBtn'),
       crowCd: this.$('#crowCd'),
       fsBtn: this.$('#fsBtn'),
+      jump: this.$('#jumpBtn'),
       howto: this.$('#howto'),
       howtoBtn: this.$('#howtoBtn'),
       howtoPlay: this.$('#howtoPlay'),
@@ -54,6 +55,7 @@ export class UI {
     click(this.el.howtoBack, () => { game.sound.play('click'); this.screen('menu'); });
     click(this.el.fsBtn, () => this.toggleFullscreen());
     tap(this.el.crow, () => { game.sound.unlock(); game.input.pressCrow(); this.el.crow.classList.add('pressed'); setTimeout(() => this.el.crow.classList.remove('pressed'), 120); });
+    tap(this.el.jump, () => { game.sound.unlock(); game.input.pressJump(); this.el.jump.classList.add('pressed'); setTimeout(() => this.el.jump.classList.remove('pressed'), 120); });
     tap(this.el.menuBtn, () => game.toMenu());
     tap(this.el.resume, () => game.togglePause());
     tap(this.el.pauseBtn, () => game.togglePause());
@@ -61,7 +63,7 @@ export class UI {
       const m = game.sound.toggleMute();
       this.el.muteBtn.textContent = m ? '🔇' : '🔊';
     });
-    tap(this.el.action, () => { game.sound.unlock(); game.input.pressAction(); this.el.action.classList.add('pressed'); setTimeout(() => this.el.action.classList.remove('pressed'), 120); });
+    tap(this.el.action, () => { game.sound.unlock(); game.vibrate(30); game.input.pressAction(); this.el.action.classList.add('pressed'); setTimeout(() => this.el.action.classList.remove('pressed'), 120); });
     game.input.bindJoystick(this.el.joy, this.el.knob);
     game.input.onPause = () => game.togglePause();
   }
@@ -93,6 +95,13 @@ export class UI {
     if (this._crowTxt !== txt) { this.el.crowCd.textContent = txt; this._crowTxt = txt; }
   }
 
+  setJump(cd, ready) {
+    const c = this.el.jump;
+    const state = ready ? 'ready' : 'cooling';
+    if (this._jumpState !== state) { c.className = 'jump ' + state; this._jumpState = state; }
+    c.style.setProperty('--p', cd);
+  }
+
   setLoading(p) { this.el.loadBar.style.width = Math.round(p * 100) + '%'; }
 
   ready(assets) {
@@ -106,6 +115,8 @@ export class UI {
     this.$('#actionImg').src = this.roosterIcon;
     const rf = assets.images.rooster_crow || assets.images.rooster_front || r;
     this.$('#crowImg').src = rf instanceof HTMLCanvasElement ? rf.toDataURL() : rf.src;
+    const rj = assets.images.rooster_fly || r;
+    this.$('#jumpImg').src = rj instanceof HTMLCanvasElement ? rj.toDataURL() : rj.src;
     // obrazki postaci na planszy instrukcji
     for (const im of this.root.querySelectorAll('img[data-asset]')) {
       const a = assets.images[im.dataset.asset];
@@ -129,6 +140,7 @@ export class UI {
     this.el.action.classList.toggle('hidden', !playing);
     this.el.joy.classList.toggle('hidden', !playing);
     this.el.crow.classList.toggle('hidden', !playing);
+    this.el.jump.classList.toggle('hidden', !playing);
     if (name !== 'play') this.showJail(false);
   }
 
@@ -180,6 +192,7 @@ export class UI {
     this.el.overScore.textContent = g.score;
     this.el.overStats.innerHTML =
       `🐔 Zapłodnione kury: <b>${g.stats.hens}</b><br>🐣 Wyklute kurczaki: <b>${g.stats.chicks}</b><br>` +
+      `🦊 Przegonione lisy: <b>${g.stats.foxes || 0}</b> &nbsp; porwane kury: <b>${g.stats.lost || 0}</b><br>` +
       `🔒 Odsiadki w karcerze: <b>${g.stats.jailed}</b><br>🌊 Fala: <b>${g.wave}</b>`;
     this.el.best.textContent = isRecord ? '🏆 NOWY REKORD!' : 'Rekord: ' + best;
     this.screen('over');

@@ -155,7 +155,7 @@ export class Farmer extends Entity {
         if (this.grT <= 0) { this.grT = 1 + Math.random(); g.sound.play('grumble'); }
         this.icon(this.lostT > 0.6 ? 'lost' : 'alert');
         // złapany!
-        if (p.state === 'free' && p.invuln <= 0 && this.distTo(p) < TUNING.catchDist) { this.catchPlayer(); break; }
+        if (p.state === 'free' && p.invuln <= 0 && !p.airborne && this.distTo(p) < TUNING.catchDist) { this.catchPlayer(); break; }
         if (p.state === 'action' && p.invuln <= 0 && this.distTo(p) < TUNING.catchDist) { g.abortAction(); this.catchPlayer(); break; }
         if (this.chaseT > TUNING.chaseMax || this.lostT > TUNING.chaseLoseSight || p.state === 'jail') this.calmDown();
         const t = g.time;
@@ -296,6 +296,7 @@ export class Farmer extends Entity {
     this.state = 'carry';
     this.timer = 0;
     p.state = 'caught';
+    p.jump = null; p.z = 0;
     p.carrier = this;
     g.onCaught();
     this.icon('angry');

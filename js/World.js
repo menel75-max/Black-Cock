@@ -70,8 +70,9 @@ export class World {
 
   inside(x, y) { return pointInPoly(x, y, WALK_POLY); }
 
-  hitsObstacle(x, y, r) {
+  hitsObstacle(x, y, r, skipJumpable = false) {
     for (const o of this.obstacles) {
+      if (skipJumpable && o.jumpable) continue;
       if (o.type === 'ellipse') {
         const dx = (x - o.x) / (o.rx + r), dy = (y - o.y) / (o.ry + r * 0.5);
         if (dx * dx + dy * dy < 1) return o;
@@ -81,6 +82,29 @@ export class World {
   }
 
   canStand(x, y, r) { return this.inside(x, y) && !this.hitsObstacle(x, y, r); }
+
+  // Cel skoku koguta: najbliższe wolne miejsce w kierunku (dx,dy), do którego da się
+  // dolecieć nad przeszkodami z flagą jumpable (nie nad stogiem, karcerem ani płotem).
+  jumpLanding(x, y, dx, dy, dist, r) {
+    const l = Math.hypot(dx, dy) || 1; dx /= l; dy /= l;
+    const sy = 0.8; // perspektywa: w głąb skok jest krótszy
+    const pathOk = (d) => {
+      const n = Math.ceil(d / 12);
+      for (let i = 1; i < n; i++) {
+        const px = x + dx * d * i / n, py = y + dy * d * sy * i / n;
+        if (!this.inside(px, py) || this.hitsObstacle(px, py, r * 0.5, true)) return false;
+      }
+      return true;
+    };
+    const cands = [];
+    for (let d = dist; d <= dist * 1.5; d += 10) cands.push(d);
+    for (let d = dist - 10; d >= 30; d -= 10) cands.push(d);
+    for (const d of cands) {
+      const px = x + dx * d, py = y + dy * d * sy;
+      if (this.canStand(px, py, r) && pathOk(d)) return { x: px, y: py };
+    }
+    return { x, y }; // brak miejsca – podskok w miejscu
+  }
 
   // Czy linia wzroku z (ax,ay) do (bx,by) jest zasłonięta (stóg, taczka, karcer)?
   sightBlocked(ax, ay, bx, by) {

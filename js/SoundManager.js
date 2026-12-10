@@ -105,7 +105,7 @@ export class SoundManager {
       const fn = this['_' + def.fallback];
       if (!fn) return;
       fn.call(this, now, { ...def, ...opts });
-      dur = def.fallback === 'crow' ? 0.9 : (def.count || 3) * 0.13 + 0.15;
+      dur = def.fallback === 'crow' ? 0.9 : def.fallback === 'yip' ? 0.35 : (def.count || 3) * 0.13 + 0.15;
     }
     this.voiceUntil = now + dur + 0.05;
     clearTimeout(this._voiceTimer);
@@ -158,6 +158,20 @@ export class SoundManager {
     }
   }
   // Gdakanie: krótkie impulsy FM o opadającej wysokości.
+  // krótkie, piskliwe szczeknięcie lisa: dwa "jip!"
+  _yip(t) {
+    for (let i = 0; i < 2; i++) {
+      const st = t + i * 0.16;
+      const o = this.ctx.createOscillator(); o.type = 'sawtooth';
+      o.frequency.setValueAtTime(900, st); o.frequency.exponentialRampToValueAtTime(1500, st + 0.03); o.frequency.exponentialRampToValueAtTime(520, st + 0.12);
+      const bp = this.ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 1400; bp.Q.value = 2;
+      const g = this.ctx.createGain();
+      g.gain.setValueAtTime(0.0001, st); g.gain.exponentialRampToValueAtTime(0.35, st + 0.015); g.gain.exponentialRampToValueAtTime(0.0001, st + 0.13);
+      o.connect(bp).connect(g).connect(this.master);
+      o.start(st); o.stop(st + 0.15);
+    }
+  }
+
   _cluck(t, o = {}) {
     const n = o.count || 3;
     const base = o.pitch || 1;

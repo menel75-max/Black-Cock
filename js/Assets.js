@@ -105,6 +105,18 @@ const PLACEHOLDERS = {
     blob(g, 192, 64, 5, 5, '#000', '#000', 1);
     return c;
   },
+  fox_walk() {
+    const [c, g] = canvas(320, 190);
+    blob(g, 245, 120, 70, 24, '#e2712a');                  // ogon
+    blob(g, 282, 122, 26, 16, '#fff6e8');
+    blob(g, 150, 105, 80, 40, '#e2712a');                  // tułów
+    g.fillStyle = '#4a2a14'; for (const x of [95, 125, 180, 205]) g.fillRect(x, 130, 14, 55);
+    blob(g, 70, 80, 36, 30, '#e2712a');                    // głowa
+    g.fillStyle = '#e2712a'; g.beginPath(); g.moveTo(50, 62); g.lineTo(58, 22); g.lineTo(78, 56); g.moveTo(80, 56); g.lineTo(96, 20); g.lineTo(104, 62); g.fill();
+    blob(g, 38, 94, 22, 12, '#fff6e8'); blob(g, 18, 92, 6, 5, '#000', '#000', 1);
+    blob(g, 62, 74, 5, 5, '#ffe14a', '#000', 2);
+    return c;
+  },
   chick() {
     const [c, g] = canvas(128, 128);
     blob(g, 60, 78, 38, 34, '#ffe14a', '#5a4a00', 5);
@@ -245,7 +257,8 @@ export async function loadAssets(onProgress) {
     for (const [mode, d] of Object.entries(def)) {
       const list = d.frames.map((k) => out.textures[k]).filter(Boolean);
       if (!list.length) list.push(out.textures[baseKey]);
-      sets[mode] = list.map((tex) => ({ tex, h: height * (d.h || 1) }));
+      // d.hs = wysokości poszczególnych klatek (gdy różnią się kadrem, np. lis leżący i w skoku)
+      sets[mode] = list.map((tex, i) => ({ tex, h: height * (d.hs ? d.hs[i] ?? 1 : d.h || 1) }));
     }
     return sets;
   };
