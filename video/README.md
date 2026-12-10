@@ -15,3 +15,13 @@ W chmurowym środowisku Claude Code render używa preinstalowanego Chromium:
 
 Sceny (czasy w sekundach) są w tablicy `SCENES` na końcu `src/Teledysk.tsx`.
 Remotion jest darmowy dla osób prywatnych i małych firm (do 3 osób); większe firmy potrzebują licencji.
+
+## Pliki dla gry
+
+Gra odtwarza film bez dźwięku, w 2 częściach (limit 32 MB na plik na serwerze artefaktu), podział na klatce 1457 (początek refrenu):
+
+```bash
+E="-c:v libx264 -preset slow -crf 25 -pix_fmt yuv420p -movflags +faststart -an"
+ffmpeg -i out/black_cock_teledysk.mp4 -vf "trim=start_frame=0:end_frame=1457,setpts=PTS-STARTPTS" $E ../assets/video/teledysk_1.mp4
+ffmpeg -i out/black_cock_teledysk.mp4 -vf "trim=start_frame=1457,setpts=PTS-STARTPTS" $E ../assets/video/teledysk_2.mp4
+```

@@ -1,5 +1,6 @@
 // Interfejs w DOM nałożony na canvas: HUD, joystick, przycisk akcji, ekrany.
 import { LYRICS } from './lyrics.js';
+import { MUSIC_VIDEO } from './config.js';
 
 // karaoke: o ile sekund po pierwszym słowie następnego wiersza przewijać tekst
 const KARAOKE_HOLD = 0.15;
@@ -62,7 +63,16 @@ export class UI {
     click(this.el.nextStage, () => { this.enterFullscreen(); game.nextStage(); });
     click(this.el.howtoBtn, () => { game.sound.unlock(); game.sound.play('click'); this.screen('howto'); });
     this._initKaraoke();
-    click(this.el.musicBtn, () => { this.enterFullscreen(); game.sound.unlock(); this.showMusic(game.sound.toggleMusic()); }); // + pełny ekran i obrót do poziomu (telefon)
+    click(this.el.musicBtn, () => { // + pełny ekran i obrót do poziomu (telefon), a przy włączeniu teledysk
+      this.enterFullscreen();
+      game.sound.unlock();
+      const turningOn = !game.sound.musicEnabled;
+      if (turningOn && this._mvAvailable()) { try { game.sound.music.currentTime = 0; } catch (e) { /* jeszcze nie wczytane */ } }
+      const on = game.sound.toggleMusic();
+      this.showMusic(on);
+      if (on && turningOn) this.startVideo(); else this.stopVideo(true);
+    });
+    click(this.$('#mvSkip'), () => { game.sound.play('click'); this.stopVideo(); });
     click(this.el.howtoBack, () => { game.sound.play('click'); this.screen('menu'); });
     // zakładki instrukcji: STEROWANIE / ZASADY (każda mieści się na ekranie bez przewijania)
     this.el.howto.querySelectorAll('.tabBtn').forEach((b) => click(b, () => { game.sound.play('click'); this.howtoTab(b.dataset.tab); }));
@@ -115,7 +125,7 @@ export class UI {
     if (!box || !LYRICS.length) return;
     this._kRows = [...box.querySelectorAll('.kLine')];
     this._kIdx = -2;
-    const tick = () => { this._karaoke(); requestAnimationFrame(tick); };
+    const tick = () => { this._videoTick(); this._karaoke(); requestAnimationFrame(tick); };
     requestAnimationFrame(tick);
   }
 
@@ -146,7 +156,7 @@ export class UI {
     // bieżący (środkowy) wiersz zmienia się dopiero chwilę PO pierwszym słowie następnego,
     // więc końcówka wiersza zostaje podświetlona do końca; przed wierszem po przerwie pokazuje się 0,6 s wcześniej
     let idx = -1;
-    if (on) {
+    if (on && !this._mvShown) { // podczas teledysku tekst jest w samym filmie
       for (let i = 0; i < LYRICS.length; i++) if (t >= start(i) + KARAOKE_HOLD) idx = i;
       const nx = idx + 1;
       if (idx >= 0 && t > end(idx) + 1.2) idx = -1; // długa przerwa po wierszu
@@ -168,6 +178,81 @@ export class UI {
       const k = Math.max(0, Math.min(1, (t - w.t0) / Math.max(0.05, w.t1 - w.t0)));
       if (Math.abs(k - w.k) > 0.004) { w.k = k; w.hl.style.clipPath = `inset(-20% ${((1 - k) * 100).toFixed(1)}% -20% -5%)`; }
     }
+  }
+
+  // ---------- Teledysk: wyciszone <video> w 2 częściach, prowadzone przez czas muzyki (music.currentTime)
+  _mvAvailable() { return !!(this.$('#mv') && MUSIC_VIDEO.parts.length && this.game.sound.music); }
+
+  startVideo() {
+    if (!this._mvAvailable()) return;
+    const box = this.$('#mv');
+    this._mv = [...box.querySelectorAll('video')];
+    this._mv.forEach((v, i) => {
+      v.muted = true; v.playsInline = true;
+      if (!v.getAttribute('src') && i === 0) { v.src = MUSIC_VIDEO.parts[0].file; v.preload = 'auto'; v.load(); }
+    });
+    this._mvActive = true;
+    this._mvMaxT = 0;
+    box.classList.remove('hidden', 'fading');
+  }
+
+  stopVideo(instant = false) {
+    if (!this._mvActive && !this._mvShown) return;
+    this._mvActive = false;
+    const box = this.$('#mv');
+    const done = () => {
+      if (this._mvActive) return;
+      box.classList.add('hidden'); box.classList.remove('fading');
+      (this._mv || []).forEach((v) => { v.pause(); v.classList.remove('on'); });
+      this._mvShown = false;
+      this.el.splash.classList.remove('mvOn');
+    };
+    if (instant) { done(); return; }
+    box.classList.add('fading');
+    // obrazek tytułowy startuje od skali 1:1 – tak jak kończy się film, więc przenikanie jest bez „ducha”
+    const img = this.el.splashImg;
+    img.style.animation = 'none'; void img.offsetWidth; img.style.animation = '';
+    this.el.splash.classList.remove('mvOn'); // przyciski wracają razem z wygaszaniem filmu
+    clearTimeout(this._mvTo);
+    this._mvTo = setTimeout(done, MUSIC_VIDEO.fadeOut * 1000);
+  }
+
+  _videoTick() {
+    if (!this._mvActive) return;
+    const snd = this.game.sound, m = snd.music;
+    if (this.el.splash.classList.contains('hidden') || !snd.musicEnabled) { this.stopVideo(true); return; }
+    const t = m.currentTime;
+    // muzyka się zapętliła albo dobiega końca → film płynnie przechodzi w ekran tytułowy
+    if (t >= MUSIC_VIDEO.end - MUSIC_VIDEO.fadeOut || t + 5 < this._mvMaxT) { this.stopVideo(); return; }
+    this._mvMaxT = Math.max(this._mvMaxT, t);
+    const parts = MUSIC_VIDEO.parts;
+    let pi = 0;
+    for (let i = 0; i < parts.length; i++) if (t >= parts[i].start) pi = i;
+    // następną część wczytujemy z wyprzedzeniem
+    const nx = this._mv[pi + 1];
+    if (nx && !nx.getAttribute('src') && t > parts[pi + 1].start - 30) { nx.src = parts[pi + 1].file; nx.preload = 'auto'; nx.load(); }
+    this._mv.forEach((v, i) => {
+      if (i === pi) {
+        if (!v.getAttribute('src')) { v.src = parts[i].file; v.preload = 'auto'; v.load(); }
+        const target = t - parts[i].start;
+        if (m.paused) { if (!v.paused) v.pause(); return; }
+        if (v.readyState >= 1 && Math.abs(v.currentTime - target) > 0.25) { try { v.currentTime = target; } catch (e) { /* jeszcze nie */ } }
+        if (v.paused) { const pr = v.play(); if (pr && pr.catch) pr.catch(() => {}); }
+        // pokazujemy film dopiero gdy naprawdę gra i trzyma czas (inaczej widać ekran tytułowy z karaoke)
+        const now = performance.now();
+        if (v.currentTime !== v._lastCT) { v._lastCT = v.currentTime; v._movedAt = now; }
+        const moving = now - (v._movedAt || 0) < 400; // czas filmu przesuwa się (klatki lecą)
+        const ok = !v.paused && (moving || v.readyState >= 3) && Math.abs(v.currentTime - target) < 0.4;
+        if (ok) v.classList.add('on');
+        else if (v.readyState < 2 && !moving) v.classList.remove('on');
+      } else {
+        if (!v.paused) v.pause();
+        // poprzednia część znika, gdy bieżąca jest gotowa (bez mrugnięcia); stopklatkę trzymamy najwyżej 0,5 s
+        if (this._mv[pi].classList.contains('on') || t - parts[pi].start > 0.5 || i > pi) v.classList.remove('on');
+      }
+    });
+    this._mvShown = this._mv.some((v) => v.classList.contains('on'));
+    this.el.splash.classList.toggle('mvOn', this._mvShown);
   }
 
   showMusic(on) {
@@ -210,6 +295,7 @@ export class UI {
   }
 
   screen(name) {
+    if (name !== 'menu') this.stopVideo(true);
     this.el.splash.classList.toggle('hidden', name !== 'menu');
     this.el.howto.classList.toggle('hidden', name !== 'howto');
     if (name === 'howto') this.howtoTab('keys');

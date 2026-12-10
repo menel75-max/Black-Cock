@@ -401,21 +401,22 @@ const FinalCrow: React.FC<SceneProps> = () => (
 );
 
 const EndCard: React.FC<SceneProps> = ({ dur }) => {
+  // koniec bez ściemnienia: zostaje sam obrazek tytułowy w skali 1:1, żeby w grze płynnie przejść w ekran główny
   const t = useSec();
   const f = useCurrentFrame();
   const { fps } = useVideoConfig();
   const s = spring({ frame: f - 10, fps, config: { damping: 10 } });
-  const fade = interpolate(t, [dur - 1.5, dur], [0, 1], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' });
+  const out = interpolate(t, [dur - 3, dur - 1.8], [1, 0], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' });
   return (
     <>
-      <Bg src="splash.png" dur={dur} zoom={[1.18, 1.0]} />
+      <Bg src="splash.png" dur={dur - 1.5} zoom={[1.18, 1.0]} />
       <div style={{
-        position: 'absolute', left: W / 2, top: 930, transform: `translate(-50%,-50%) rotate(-3deg) scale(${s * (1 + beatPulse(t + 91) * 0.05)})`,
+        position: 'absolute', left: W / 2, top: 930, opacity: out,
+        transform: `translate(-50%,-50%) rotate(-3deg) scale(${s * (1 + beatPulse(t + 91) * 0.05)})`,
         fontFamily: 'Bangers', fontSize: 120, color: '#fff', padding: '10px 70px', borderRadius: 40, letterSpacing: 6,
         background: 'linear-gradient(#ffb347, #ff6a00)', border: '10px solid #000', boxShadow: '0 14px 0 #000',
         WebkitTextStroke: '10px #000', paintOrder: 'stroke fill', whiteSpace: 'nowrap',
       }}>ZAGRAJ!</div>
-      <AbsoluteFill style={{ background: '#000', opacity: fade }} />
     </>
   );
 };

@@ -140,6 +140,18 @@ export const HEN_WALK_CROP = { x0: 0.10, x1: 0.88, y0: 0.0, y1: 0.66, bellyY: 0.
 
 // Opcjonalne pliki dźwiękowe (mp3/ogg/wav). null = dźwięk generowany proceduralnie.
 // Muzyka (pętla) na ekranie tytułowym i w instrukcji; po kliknięciu GRAJ wycisza się do zera.
+// Teledysk do piosenki (render z folderu video/): odtwarzany wyciszony, zsynchronizowany z muzyką,
+// po kliknięciu MUZYKA na ekranie tytułowym. Podzielony na 2 pliki (limit wielkości pliku na serwerze);
+// start = sekunda utworu, od której zaczyna się dana część.
+export const MUSIC_VIDEO = {
+  parts: [
+    { file: 'assets/video/teledysk_1.mp4', start: 0 },
+    { file: 'assets/video/teledysk_2.mp4', start: 1457 / 30 },
+  ],
+  end: 101.1,       // koniec utworu (s)
+  fadeOut: 1.6,     // płynne przejście w ekran tytułowy na końcu
+};
+
 export const MUSIC = {
   file: 'assets/music/czarny_kogut.mp3',
   volume: 0.7,

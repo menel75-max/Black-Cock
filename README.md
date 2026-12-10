@@ -148,4 +148,6 @@ Napisy na przyciskach i w HUD używają komiksowego kroju **Bangers** (licencja 
 
 ## Teledysk
 
+Po kliknięciu **MUZYKA** na ekranie tytułowym (włączenie muzyki + pełny ekran i obrót do poziomu) odtwarza się teledysk: `assets/video/teledysk_1.mp4` i `teledysk_2.mp4` (wyciszone, podzielone na 2 pliki po ok. 25 MB). Dźwięk daje zwykła muzyka gry, a film jest do niej synchronizowany, więc tekst karaoke w filmie trzyma się śpiewu. Dopóki film się nie wczyta, widać ekran tytułowy z karaoke. Przycisk **POMIŃ** albo wyłączenie muzyki kończy film; na końcu utworu film płynnie przechodzi w ekran tytułowy. Ustawienia: `MUSIC_VIDEO` w `config.js`.
+
 Folder `video/` zawiera teledysk do piosenki z ekranu tytułowego zrobiony w Remotion (grafiki gry + tekst karaoke). Instrukcja renderowania: `video/README.md`.

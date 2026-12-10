@@ -261,6 +261,17 @@ kbd { display: inline-block; min-width: 1.6em; text-align: center; font-family: 
 #musicBtn.off { background: linear-gradient(#eee, #9a9a9a); }
 #musicBtn.off .mIco { text-decoration: line-through; opacity: .6; }
 
+/* ---------- Teledysk na ekranie tytułowym (po włączeniu muzyki) */
+#mv { position: absolute; inset: 0; background: transparent; transition: opacity 1.6s ease-in-out; }
+#mv.fading { opacity: 0; }
+#mv video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity .4s; pointer-events: none; }
+#mv video.on { opacity: 1; }
+#mvSkip { position: absolute; right: calc(var(--u) * 2.5); bottom: calc(var(--u) * 2.5); font-size: calc(var(--u) * 2.4);
+  padding: calc(var(--u) * .3) calc(var(--u) * 1.4); opacity: 0; pointer-events: none; transition: opacity .4s; }
+#splash.mvOn #mvSkip { opacity: .85; pointer-events: auto; }
+#splash.mvOn .splashBottom, #splash.mvOn #howtoBtn, #splash.mvOn #age18, #splash.mvOn #karaoke { opacity: 0; pointer-events: none; }
+#splash .splashBottom, #splash #howtoBtn, #age18 { transition: opacity .4s; }
+
 /* ---------- Oznaczenie 18+ (ekran tytułowy, prawy górny róg) */
 #age18 { position: absolute; right: calc(var(--u) * 1.6); top: calc(var(--u) * 1.4); width: calc(var(--u) * 11); height: auto;
   transform: rotate(6deg); filter: drop-shadow(0 calc(var(--u) * .3) calc(var(--u) * .4) rgba(0,0,0,.6)); pointer-events: none; }
