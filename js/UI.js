@@ -34,12 +34,19 @@ export class UI {
       jail: this.$('#jail'),
       jailBar: this.$('#jailBar'),
       placeholderNote: this.$('#placeholderNote'),
+      crow: this.$('#crowBtn'),
+      crowCd: this.$('#crowCd'),
+      fsBtn: this.$('#fsBtn'),
     };
     this._lives = -1;
 
     const tap = (el, fn) => el.addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); fn(); });
-    tap(this.el.play, () => game.start());
-    tap(this.el.restart, () => game.start());
+    // 'click' (a nie pointerdown), bo pełny ekran wymaga aktywacji użytkownika
+    const click = (el, fn) => el.addEventListener('click', (e) => { e.preventDefault(); e.stopPropagation(); fn(); });
+    click(this.el.play, () => { this.enterFullscreen(); game.start(); });
+    click(this.el.restart, () => { this.enterFullscreen(); game.start(); });
+    click(this.el.fsBtn, () => this.toggleFullscreen());
+    tap(this.el.crow, () => { game.sound.unlock(); game.input.pressCrow(); this.el.crow.classList.add('pressed'); setTimeout(() => this.el.crow.classList.remove('pressed'), 120); });
     tap(this.el.menuBtn, () => game.toMenu());
     tap(this.el.resume, () => game.togglePause());
     tap(this.el.pauseBtn, () => game.togglePause());
@@ -52,6 +59,33 @@ export class UI {
     game.input.onPause = () => game.togglePause();
   }
 
+  enterFullscreen() {
+    const d = document, el = d.documentElement;
+    if (d.fullscreenElement || d.webkitFullscreenElement) return;
+    const req = el.requestFullscreen || el.webkitRequestFullscreen;
+    if (!req) return;
+    try {
+      const pr = req.call(el, { navigationUI: 'hide' });
+      if (pr && pr.then) pr.then(() => { try { screen.orientation && screen.orientation.lock && screen.orientation.lock('landscape').catch(() => {}); } catch (e) {} }).catch(() => {});
+    } catch (e) { /* przeglądarka nie pozwala – gramy w oknie */ }
+  }
+
+  toggleFullscreen() {
+    const d = document;
+    if (d.fullscreenElement || d.webkitFullscreenElement) {
+      try { (d.exitFullscreen || d.webkitExitFullscreen).call(d); } catch (e) {}
+    } else this.enterFullscreen();
+  }
+
+  setCrow(cd, secs, canUse) {
+    const c = this.el.crow;
+    const state = cd > 0 ? 'cooling' : canUse ? 'ready' : 'cooling';
+    if (this._crowState !== state) { c.className = 'crow ' + state; this._crowState = state; }
+    c.style.setProperty('--p', cd);
+    const txt = cd > 0 ? String(secs) : '';
+    if (this._crowTxt !== txt) { this.el.crowCd.textContent = txt; this._crowTxt = txt; }
+  }
+
   setLoading(p) { this.el.loadBar.style.width = Math.round(p * 100) + '%'; }
 
   ready(assets) {
@@ -62,6 +96,8 @@ export class UI {
     const r = assets.images.rooster;
     this.roosterIcon = r instanceof HTMLCanvasElement ? r.toDataURL() : r.src;
     this.$('#actionImg').src = this.roosterIcon;
+    const rf = assets.images.rooster_front || r;
+    this.$('#crowImg').src = rf instanceof HTMLCanvasElement ? rf.toDataURL() : rf.src;
     if (assets.placeholders.length) {
       this.el.placeholderNote.textContent = 'Placeholdery dla: ' + assets.placeholders.join(', ') + ' (wgraj PNG do /assets/)';
       this.el.placeholderNote.classList.remove('hidden');
@@ -76,6 +112,7 @@ export class UI {
     this.el.hud.classList.toggle('hidden', !playing);
     this.el.action.classList.toggle('hidden', !playing);
     this.el.joy.classList.toggle('hidden', !playing);
+    this.el.crow.classList.toggle('hidden', !playing);
     if (name !== 'play') this.showJail(false);
   }
 

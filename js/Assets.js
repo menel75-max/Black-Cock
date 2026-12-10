@@ -137,6 +137,23 @@ const PLACEHOLDERS = {
     label(g, 'coop.png', 240, 270, 30);
     return c;
   },
+  nest_empty() {
+    const [c, g] = canvas(240, 190);
+    blob(g, 120, 110, 110, 70, '#d8b65a', '#6a4c10', 6);
+    blob(g, 120, 92, 72, 36, '#5a3a12', '#3a2208', 4);
+    return c;
+  },
+  nest_eggs() {
+    const c = PLACEHOLDERS.nest_empty();
+    const g = c.getContext('2d');
+    blob(g, 95, 88, 22, 28, '#fffaf0', '#555', 3); blob(g, 145, 88, 22, 28, '#fffaf0', '#555', 3); blob(g, 120, 72, 22, 28, '#fffaf0', '#555', 3);
+    return c;
+  },
+  egg() {
+    const [c, g] = canvas(80, 110);
+    blob(g, 40, 58, 32, 44, '#fffaf0', '#333', 5);
+    return c;
+  },
   solitary() {
     const [c, g] = canvas(300, 320);
     g.fillStyle = '#7a5530'; g.fillRect(30, 110, 240, 200);
@@ -169,6 +186,22 @@ function makeHenWalk(img) {
   return c;
 }
 
+// Kura siedząca na gnieździe złożona z pustego gniazda i górnej części klatki kury.
+function makeSit(nestImg, henImg) {
+  const nw = nestImg.width, nh = nestImg.height;
+  const hs = (nh * 1.2) / henImg.height;        // kura w skali gniazda
+  const hw = henImg.width * hs, hcut = henImg.height * 0.8 * hs; // bez nóg
+  const top = Math.max(0, hcut - nh * 0.5);
+  const [c, g] = canvas(Math.max(nw, hw), top + nh);
+  const nx = (c.width - nw) / 2, ny = top;
+  g.drawImage(nestImg, nx, ny);
+  g.drawImage(henImg, 0, 0, henImg.width, henImg.height * 0.8, (c.width - hw) / 2, ny + nh * 0.5 - hcut, hw, hcut);
+  // przedni brzeg gniazda na kurze
+  const fy = nh * 0.5;
+  g.drawImage(nestImg, 0, fy, nw, nh - fy, nx, ny + fy, nw, nh - fy);
+  return c;
+}
+
 export async function loadAssets(onProgress) {
   const forcePlaceholders = /[?&]placeholders=1/.test(location.search);
   const out = { textures: {}, images: {}, placeholders: [] };
@@ -193,6 +226,18 @@ export async function loadAssets(onProgress) {
   if (!out.textures.hen) {
     out.textures.hen = PIXI.Texture.from(makeHenWalk(out.images.hen_nest));
   }
+  if (!out.textures.chick_egg) out.textures.chick_egg = out.textures.chick;
+  // tekstury kury na gnieździe
+  out.sitTexture = (spec) => {
+    if (spec.startsWith('@sit:')) {
+      const k = spec.slice(5);
+      if (!out.images[k] || !out.images.nest_empty) return out.textures.hen_nest;
+      out._sit = out._sit || {};
+      if (!out._sit[k]) out._sit[k] = PIXI.Texture.from(makeSit(out.images.nest_empty, out.images[k]));
+      return out._sit[k];
+    }
+    return out.textures[spec] || out.textures.hen_nest;
+  };
   // zestawy klatek: { tryb: [{tex, h}] } z fallbackiem na teksturę bazową
   out.frameSet = (def, baseKey, height) => {
     const sets = {};

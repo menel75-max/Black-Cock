@@ -171,6 +171,7 @@ export class Entity {
   _updateFrames(sp) {
     this._updateDir(sp);
     const key = this.frameKey();
+    if (key == null) { this.frameMode = null; return; } // tekstura ustawiana ręcznie
     const list = this.frameSets[key] || this.frameSets.side;
     if (key !== this.frameMode) { this.frameMode = key; this.frameIdx = 0; }
     const f = list[(this.frameIdx || 0) % list.length];

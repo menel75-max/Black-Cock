@@ -135,3 +135,23 @@ button.round {
 .panel p { font-family: Arial, sans-serif; font-size: calc(var(--u) * 1.6); line-height: 1.6; margin-bottom: calc(var(--u) * 1.5); }
 .panel .row { display: flex; gap: calc(var(--u) * 2); justify-content: center; align-items: center; }
 .err { position: absolute; bottom: 1em; left: 1em; color: #f66; font-family: monospace; }
+
+/* ---------- KUKURYKU */
+.crow {
+  --p: 0; position: absolute; left: calc(var(--u) * 4); bottom: calc(var(--u) * 16.5);
+  width: calc(var(--u) * 9); height: calc(var(--u) * 9); border-radius: 50%; cursor: pointer; touch-action: none;
+  border: calc(var(--u) * 0.3) solid rgba(0,0,0,.8); color: #fff; opacity: .9;
+  background: radial-gradient(circle at 35% 30%, #fff6b0, #ffb020 70%);
+  display: flex; flex-direction: column; align-items: center; justify-content: center; transition: transform .1s, opacity .2s;
+}
+.crow .icon { position: relative; display: block; width: calc(var(--u) * 4.4); height: calc(var(--u) * 4.4); }
+.crow .icon img { width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(2px 2px 0 rgba(0,0,0,.6)); }
+.crow .icon .note { position: absolute; right: calc(var(--u) * -1.1); top: calc(var(--u) * -0.9); font-size: calc(var(--u) * 2.4); color: #ffe14a; text-shadow: 2px 2px 0 #000, -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000; }
+.crow #crowLabel { font-size: calc(var(--u) * 1.05); text-shadow: 2px 2px 0 #000, -1px -1px 0 #000; letter-spacing: .5px; }
+.crow .ring { position: absolute; inset: calc(var(--u) * -0.5); width: calc(100% + var(--u)); height: calc(100% + var(--u)); transform: rotate(-90deg); pointer-events: none; }
+.crow .ring circle { fill: none; stroke: #ffe14a; stroke-width: 7; stroke-linecap: round; stroke-dasharray: 289; stroke-dashoffset: calc(289 * var(--p)); filter: drop-shadow(0 0 3px #000); }
+.crow.cooling { opacity: .75; background: radial-gradient(circle at 35% 30%, rgba(120,110,90,.75), rgba(40,30,20,.7) 70%); }
+.crow.cooling .icon { filter: grayscale(1); }
+.crow #crowCd { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: calc(var(--u) * 3.6); text-shadow: 3px 3px 0 #000, -2px -2px 0 #000, 2px -2px 0 #000, -2px 2px 0 #000; pointer-events: none; }
+.crow.ready { animation: ready 1.2s infinite; }
+.crow.pressed { transform: scale(.88); }

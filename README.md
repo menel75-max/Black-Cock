@@ -27,19 +27,22 @@ Przydatne parametry URL:
 |---|---|---|
 | Ruch | WSAD / strzałki | joystick (prawy dolny róg) |
 | Grzmotanie kur | SPACJA / Enter / E | okrągły przycisk (lewy dolny róg) |
+| KUKURYKU | C / Q | żółty przycisk nad GRZMOT (odnawia się 15 s) |
+| Pełny ekran | ⛶ w HUD (włącza się sam po kliknięciu GRAJ) | |
 | Ucieczka z akcji | dowolny ruch | ruch joystickiem |
 | Karcer | szybko klikaj SPACJĘ | szybko stukaj przycisk |
 | Pauza | Esc / P | ⏸ |
 
 ## Zasady
 
-1. Z kurnika co chwilę wychodzi kura i szuka ustronnego miejsca (za stogiem, za taczką, przy balii…), gdzie zakłada gniazdo (nad nią pojawia się ♥).
-2. Podejdź do niej i włącz akcję specjalną. Trwa ona ok. 2,5 s. Potem wykluwają się kurczaki (punkty!). Dotknięcie biegającego kurczaka daje bonus.
-3. Co kilkanaście sekund na wybieg wchodzi **gospodarz**. Ma stożek wzroku (żółty). Jeśli przyłapie cię w trakcie akcji, zaczyna się pościg (stożek robi się czerwony, nad głową pojawia się „!”).
-4. Uciekaj i kluczyj. Stóg siana, taczka i karcer zasłaniają widok. Po ok. 7,5 s albo po ok. 2,8 s bez kontaktu wzrokowego gospodarz odpuszcza.
-5. Złapany kogut ląduje w **karcerze**: tracisz życie. Klikaj, żeby szybciej się wyrwać. Po 3 odsiadkach gra się kończy.
-6. Co 400 punktów zaczyna się nowa **fala**: więcej kur, częstsze wizyty, szybszy i bardziej czujny gospodarz.
-7. Kura, która za długo czeka na gnieździe, obraża się i wraca do kurnika (♥ zaczyna migać na pomarańczowo).
+1. Na wybiegu losowo rozstawione są puste gniazda (część w ustronnych miejscach). Z kurnika co chwilę wychodzi kura (brązowa albo biała), po drodze dziobie ziarno, idzie do wolnego gniazda i siada na nim (nad nią pojawia się ♥).
+2. Podejdź do niej i włącz akcję specjalną. Trwa ona ok. 2,5 s. Kura zrywa się z gniazda, a w gnieździe zostają jajka. Po chwili jajka się trzęsą, wyskakują z gniazda, pękają (kurczak w skorupce) i wybiegają z nich kurczaki (punkty!). Dotknięcie biegającego kurczaka daje bonus.
+3. **KUKURYKU!** Kogut pieje z zachwytu: kury w zasięgu podskakują, siedzące czekają dłużej, a idące biegną szybciej do gniazda najbliżej koguta. Z kurnika od razu wybiega nowa kura. Ale uwaga: gospodarz na wybiegu słyszy pianie i idzie sprawdzić, co się dzieje.
+4. Co kilkanaście sekund na wybieg wchodzi **gospodarz**. Ma stożek wzroku (żółty). Jeśli przyłapie cię w trakcie akcji, zaczyna się pościg (stożek robi się czerwony, nad głową pojawia się „!”).
+5. Uciekaj i kluczyj. Stóg siana, taczka i karcer zasłaniają widok. Po ok. 7,5 s albo po ok. 2,8 s bez kontaktu wzrokowego gospodarz odpuszcza.
+6. Złapany kogut ląduje w **karcerze**: tracisz życie. Klikaj, żeby szybciej się wyrwać. Po 3 odsiadkach gra się kończy.
+7. Co 400 punktów zaczyna się nowa **fala**: dodatkowe gniazdo, więcej kur, częstsze wizyty, szybszy i bardziej czujny gospodarz.
+8. Kura, która za długo czeka na gnieździe, obraża się i wraca do kurnika (♥ zaczyna migać na pomarańczowo).
 
 ## Struktura projektu
 
@@ -55,7 +58,8 @@ js/
   World.js          – tło, budynki, kolizje, okluzory (Y-sorting), linia wzroku
   Entity.js         – baza postaci + animacja proceduralna (hop, squash & stretch, tilt, flip)
   Player.js         – kogut
-  Hen.js            – kura (wyjście → gniazdo → akcja → wyklucie → powrót)
+  Hen.js            – kura brązowa/biała (wyjście → gniazdo → akcja → powrót)
+  Nest.js           – gniazda i jajka (wyklucie: jajko → kurczak w skorupce → kurczak)
   Chick.js          – kurczak
   Farmer.js         – gospodarz (obchód, sypanie ziarna, stożek wzroku, pościg, niesienie do karceru)
   Particles.js      – kurz, pióra, serduszka, gwiazdki, pot, ziarno, skorupki
@@ -80,6 +84,10 @@ Wrzuć pliki PNG (z przezroczystym tłem) do `assets/` pod tymi nazwami:
 | `farmer_side1.png` + `farmer_side2.png` | *(opcjonalnie)* gospodarz idący bokiem, dwie klatki kroku na zmianę |
 | `farmer_front.png` | *(opcjonalnie)* gospodarz idący przodem / stojący |
 | `farmer_run.png` | *(opcjonalnie)* gospodarz w pościgu |
+| `hen_brown_side/front/happy.png` | *(opcjonalnie)* brązowa kura: bokiem, przodem (dziobanie), zachwyt |
+| `hen_white_side/peck/panic.png` | *(opcjonalnie)* biała kura: bokiem, dziobanie, trzepot |
+| `nest_empty.png` / `nest_eggs.png` | puste gniazdo / gniazdo z jajkami |
+| `egg.png` / `chick_egg.png` | jajko / kurczak w skorupce |
 | `farmer.png` | gospodarz |
 | `coop.png` | kurnik |
 | `solitary.png` | karcer |
@@ -87,6 +95,8 @@ Wrzuć pliki PNG (z przezroczystym tłem) do `assets/` pod tymi nazwami:
 **Klatki animacji:** gra wybiera klatkę według kierunku ruchu (bok, przód, tył) i trybu (pościg, karmienie, zamykanie w karcerze). Kilka plików w jednym zestawie zmienia się co krok. Mapowanie jest w `ANIM` w `config.js`. Szalony `rooster.png` (rozłożone skrzydła) zostaje na akcję i chwilę złapania, a `farmer.png` (wyciągnięta ręka) na zamykanie w karcerze. Brak pliku klatki = użycie `rooster.png` / `farmer.png`.
 
 Rozmiar plików nie ma znaczenia. Gra skaluje je do wysokości z `SIZES` w `config.js`. Grafiki postaci powinny „patrzeć” w prawo; odbicie lustrzane robi silnik. Brakujący plik zastępuje automatycznie wygenerowany placeholder.
+
+Rodzaje kur (klatki, szansa pojawienia się, grafika na gnieździe) są w `HEN_TYPES` w `config.js`. Biała kura nie ma osobnej grafiki na gnieździe, więc gra składa ją z pustego gniazda i górnej połowy klatki bokiem.
 
 **Zmiana tła:** jeśli wstawisz inne tło, otwórz grę z `?debug=1` i popraw w `config.js` wartości `WALK_POLY` (granica wybiegu), `OBSTACLES` (kolizje), `OCCLUDERS` (obiekty, za którymi chowają się postacie; to wycinki tła sortowane po Y), `NEST_SPOTS`, `COOP`, `SOLITARY` i `FARMER_GATE`.
 

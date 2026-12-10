@@ -1,5 +1,5 @@
 // Główna pętla gry, stany, punktacja, fale.
-import { WORLD_W, WORLD_H, TUNING, NEST_SPOTS, SOLITARY, SIZES, depthScale } from './config.js';
+import { WORLD_W, WORLD_H, TUNING, NEST_SPOTS, SOLITARY, SIZES, COOP, FARMER_GATE, PLAYER_START, NEST_AVOID, depthScale } from './config.js';
 import { loadAssets } from './Assets.js';
 import { SoundManager } from './SoundManager.js';
 import { Input } from './Input.js';
@@ -8,7 +8,7 @@ import { World } from './World.js';
 import { Particles } from './Particles.js';
 import { Player } from './Player.js';
 import { Hen } from './Hen.js';
-import { Chick } from './Chick.js';
+import { Nest } from './Nest.js';
 import { Farmer } from './Farmer.js';
 
 const PIXI = window.PIXI;
@@ -45,6 +45,8 @@ export class Game {
     this.ui = new UI(root, this);
 
     window.addEventListener('resize', () => this.resize());
+    document.addEventListener('fullscreenchange', () => setTimeout(() => this.resize(), 50));
+    document.addEventListener('webkitfullscreenchange', () => setTimeout(() => this.resize(), 50));
     window.addEventListener('orientationchange', () => setTimeout(() => this.resize(), 200));
     this.resize();
 
@@ -90,9 +92,11 @@ export class Game {
     for (const h of this.hens || []) { h.ring.destroy(); h.destroy(); }
     for (const c of this.chicks || []) if (c.alive) c.destroy();
     for (const p of this.popups || []) p.destroy();
-    for (const s of NEST_SPOTS) s.taken = null;
+    for (const n of this.nests || []) n.destroy();
+    for (const e of this.eggs || []) if (e.alive) e.destroy();
+    if (this.crowRing) this.crowRing.clear();
     this.player = null; this.farmer = null;
-    this.hens = []; this.chicks = []; this.popups = [];
+    this.hens = []; this.chicks = []; this.popups = []; this.nests = []; this.eggs = [];
     if (this.fx) this.fx.clear();
     if (this.progress) this.progress.clear();
     if (this.world) this.world.shakeSolitary(0);
@@ -111,6 +115,8 @@ export class Game {
     this.jailT = 0;
     this.overT = 0;
     this.shakeT = 0;
+    this.crowCd = 0;
+    this.placeNests(TUNING.nests);
     this.player = new Player(this);
     this.farmer = new Farmer(this);
     this.state = 'play';
@@ -119,6 +125,29 @@ export class Game {
     this.ui.updateHud(this);
     setTimeout(() => this.sound.play('crow'), 250);
     this.ui.toast('Znajdź kury na gniazdach!', 'info');
+  }
+
+  // Losowe rozstawienie gniazd: część w ustronnych miejscach, część gdziekolwiek.
+  placeNests(n) {
+    const ok = (x, y) => this.world.canStand(x, y, 34)
+      && Math.hypot(x - COOP.door.x, y - COOP.door.y) > 150
+      && Math.hypot(x - FARMER_GATE.x, y - FARMER_GATE.y) > 110
+      && Math.hypot(x - PLAYER_START.x, y - PLAYER_START.y) > 60
+      && !NEST_AVOID.some((r) => x > r.x0 && x < r.x1 && y > r.y0 && y < r.y1)
+      && this.nests.every((m) => Math.hypot(m.x - x, (m.y - y) * 1.3) > TUNING.nestMinDist);
+    const spots = NEST_SPOTS.slice().sort(() => Math.random() - 0.5);
+    let tries = 0;
+    while (n > 0 && tries++ < 400) {
+      let x, y;
+      if (spots.length && Math.random() < 0.5) {
+        const s = spots.pop(); x = s.x + (Math.random() - 0.5) * 40; y = s.y + (Math.random() - 0.5) * 16;
+      } else { const p = this.world.randomPoint(480); x = p.x; y = p.y; }
+      if (!ok(x, y)) continue;
+      const nest = new Nest(this, x, y);
+      nest.sprite.alpha = 0;
+      this.nests.push(nest);
+      n--;
+    }
   }
 
   togglePause() {
@@ -167,8 +196,12 @@ export class Game {
     p.update(dt, input);
     for (const h of this.hens) h.update(dt);
     this.hens = this.hens.filter((h) => h.alive);
+    for (const n of this.nests) { n.update(dt); if (n.sprite.alpha < 1) n.sprite.alpha = Math.min(1, n.sprite.alpha + dt * 2); }
+    for (const e of this.eggs) e.update(dt);
+    this.eggs = this.eggs.filter((e) => e.alive);
     for (const c of this.chicks) c.update(dt);
     this.chicks = this.chicks.filter((c) => c.alive);
+    this.updateCrow(dt, input.consumeCrow());
     this.farmer.update(dt);
     this.fx.update(dt);
 
@@ -198,6 +231,7 @@ export class Game {
       this.wave = w;
       this.ui.toast('FALA ' + w + '! Gospodarz czujniejszy…', 'info');
       this.sound.play('crow');
+      if (this.nests.length < TUNING.nestsMax) { this.placeNests(1); this.ui.toast('Nowe gniazdo!', 'ok'); }
     }
 
     this.updatePopups(dt);
@@ -205,9 +239,9 @@ export class Game {
   }
 
   spawnHen() {
-    const free = NEST_SPOTS.filter((s) => !s.taken);
+    const free = this.nests.filter((n) => n.free);
     if (!free.length) return;
-    // preferuj miejsca daleko od gospodarza
+    // preferuj gniazda daleko od gospodarza
     const f = this.farmer;
     free.sort((a, b) => (f.onField ? Math.hypot(b.x - f.x, b.y - f.y) - Math.hypot(a.x - f.x, a.y - f.y) : 0) + (Math.random() - 0.5) * 400);
     const hen = new Hen(this, free[0]);
@@ -282,22 +316,46 @@ export class Game {
     this.stats.hens++;
     this.addScore(TUNING.pointsPerHen, hen.x, hen.y - 90);
     this.fx.stars(hen.x, hen.y - 40, 7);
-    this.fx.feathers(hen.x, hen.y - 40, 6, true);
+    this.fx.feathers(hen.x, hen.y - 40, 6, hen.def.feathers === 'brown');
     this.sound.play('crow');
   }
 
-  onHatch(hen) {
-    const n = Math.round(rand(TUNING.chicksPerHatch[0], TUNING.chicksPerHatch[1]));
-    for (let i = 0; i < n; i++) {
-      const a = (i / n) * Math.PI * 2;
-      let x = hen.x + Math.cos(a) * 20, y = hen.y + Math.sin(a) * 8 + 4;
-      if (!this.world.canStand(x, y, 6)) { x = hen.x; y = hen.y + 2; }
-      this.chicks.push(new Chick(this, x, y));
+  // ------------------------------------------------------------ KUKURYKU
+  updateCrow(dt, pressed) {
+    const p = this.player;
+    if (this.crowCd > 0) this.crowCd = Math.max(0, this.crowCd - dt);
+    this.ui.setCrow(this.crowCd / TUNING.crowCooldown, Math.ceil(this.crowCd), p.state === 'free');
+    // fala dźwiękowa na ziemi
+    const r = this.crowRing;
+    if (r && r.t !== undefined) {
+      r.t += dt;
+      r.clear();
+      const k = r.t / 0.7;
+      if (k < 1) {
+        for (let i = 0; i < 2; i++) {
+          const kk = Math.max(0, k - i * 0.25);
+          r.lineStyle(6 - i * 2, 0xffe14a, (1 - kk) * 0.8).drawEllipse(r.cx, r.cy, TUNING.crowRadius * kk, TUNING.crowRadius * kk * 0.42);
+        }
+      }
     }
-    this.fx.shells(hen.x, hen.y - 20);
-    this.sound.play('hatch');
-    this.stats.chicks += n;
-    this.addScore(n * TUNING.pointsPerChick, hen.x, hen.y - 120);
+    if (!pressed) return;
+    if (this.crowCd > 0 || p.state !== 'free') { this.sound.play('click'); return; }
+    this.crowCd = TUNING.crowCooldown;
+    p.startCrow();
+    this.sound.play('crow');
+    setTimeout(() => this.sound.play('crow'), 650);
+    if (!this.crowRing) { this.crowRing = new PIXI.Graphics(); this.world.groundFx.addChild(this.crowRing); }
+    Object.assign(this.crowRing, { t: 0, cx: p.x, cy: p.y });
+    this.fx.notes(p.x, p.y - 100, 6);
+    let n = 0;
+    for (const h of this.hens) {
+      if (h.state === 'leave' && h.distTo(p) > TUNING.crowRadius * 0.6) continue;
+      if (Math.hypot(h.x - p.x, (h.y - p.y) * 1.3) < TUNING.crowRadius) { h.attract(p.x, p.y); this.fx.hearts(h.x, h.y - 60, 2); n++; }
+    }
+    this.henT = Math.min(this.henT, 0.6); // z kurnika zaraz wybiegnie kolejna
+    const f = this.farmer;
+    if (f.onField && f.distTo(p) < TUNING.crowHearDist) f.investigate(p.x, p.y);
+    this.ui.toast(n ? 'KUKURYKU! Kury zachwycone!' : 'KUKURYKU!', 'ok');
   }
 
   // ------------------------------------------------------------ gospodarz / karcer

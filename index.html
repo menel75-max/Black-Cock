@@ -24,11 +24,20 @@
         <div id="lives"></div>
         <div class="pill wave" id="wave">FALA 1</div>
         <div class="spacer"></div>
+        <button class="round" id="fsBtn" aria-label="Pełny ekran">⛶</button>
         <button class="round" id="muteBtn" aria-label="Dźwięk">🔊</button>
         <button class="round" id="pauseBtn" aria-label="Pauza">⏸</button>
       </div>
 
       <div id="toasts"></div>
+
+      <!-- Przycisk KUKURYKU (nad przyciskiem akcji) -->
+      <button id="crowBtn" class="crow hidden" aria-label="Kukuryku">
+        <svg class="ring" viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" /></svg>
+        <span class="icon"><img id="crowImg" alt=""><span class="note">♪</span></span>
+        <span id="crowLabel">KUKURYKU</span>
+        <span id="crowCd"></span>
+      </button>
 
       <!-- Przycisk akcji (lewy dół) -->
       <button id="actionBtn" class="action idle hidden" aria-label="Akcja specjalna">
@@ -53,7 +62,7 @@
           <div id="loading"><div class="bar"><div id="loadBar"></div></div><span>Ładowanie…</span></div>
           <button id="playBtn" class="comicBtn hidden">GRAJ!</button>
           <div class="help">
-            <b>WSAD / strzałki / joystick</b> – ruch &nbsp;•&nbsp; <b>SPACJA / ♥</b> – grzmotanie kur<br>
+            <b>WSAD / strzałki / joystick</b> – ruch &nbsp;•&nbsp; <b>SPACJA / ♥</b> – grzmotanie kur &nbsp;•&nbsp; <b>C / ♪</b> – kukuryku<br>
             Nie daj się przyłapać gospodarzowi! Chowaj się za stogiem i taczką.
           </div>
           <div id="placeholderNote" class="note hidden"></div>

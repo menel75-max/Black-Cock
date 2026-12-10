@@ -59,6 +59,7 @@ export class Farmer extends Entity {
       case 'chase': return 'run';
       case 'lock': return 'grab';
       case 'feed': case 'calm': return 'idle';
+      case 'investigate': return this.invLook ? 'idle' : (this.speed > 5 ? this.dir : 'idle');
       default: return this.speed > 5 ? this.dir : 'idle';
     }
   }
@@ -161,6 +162,23 @@ export class Farmer extends Entity {
         animOpts = { override: (hop, sx, sy, rot) => ({ hop: hop * 1.6, rot: rot + Math.sin(t * 16) * 0.12 }) };
         break;
       }
+      case 'investigate': {
+        // słyszał pianie – idzie sprawdzić, potem się rozgląda
+        this.stayFor -= dt;
+        const t = this.invTarget;
+        if (!this.invLook) {
+          const arrived = this.steerTo(t.x, t.y, this.walkSpeed * 1.35, dt, 60);
+          this.turnLook(dt, 6);
+          if (arrived || (this.stuck || 0) > 1.5 || this.timer > 6) { this.invLook = true; this.timer = 0; this.scanBase = this.lookA; }
+        } else {
+          this.vx = this.vy = 0;
+          this.lookA = this.scanBase + Math.sin(this.timer * 2.2) * 1.1;
+          this.facing = Math.cos(this.lookA) >= 0 ? 1 : -1;
+          animOpts = { speed: 0, face: this.facing };
+          if (this.timer > 2.5) { this.icon(null); this.startPatrol(); }
+        }
+        break;
+      }
       case 'calm': {
         this.vx = this.vy = 0;
         if (Math.random() < dt * 3) g.fx.sweat(this.x, this.y - SIZES.farmer * depthScale(this.y) - 10);
@@ -204,7 +222,7 @@ export class Farmer extends Entity {
     }
 
     // wykrywanie koguta podczas akcji
-    if (['patrol', 'feed', 'calm', 'enter'].includes(this.state) && p.state === 'action') {
+    if (['patrol', 'feed', 'calm', 'enter', 'investigate'].includes(this.state) && p.state === 'action') {
       if (this.canSee(p) || this.distTo(p) < 70) this.startChase();
     }
 
@@ -241,6 +259,17 @@ export class Farmer extends Entity {
       pts2.push(this.x + Math.cos(a) * R * 0.5, this.y + Math.sin(a) * R * 0.5 * CONE_Y);
     }
     c.beginFill(col, 0.12).lineStyle(0).drawPolygon(pts2).endFill();
+  }
+
+  investigate(x, y) {
+    if (!['patrol', 'feed', 'calm', 'investigate'].includes(this.state)) return;
+    this.state = 'investigate';
+    this.timer = 0;
+    this.invTarget = { x, y };
+    this.invLook = false;
+    this.icon('lost');
+    this.stayFor = Math.max(this.stayFor, 6);
+    this.game.sound.play('grumble');
   }
 
   startPatrol() { this.state = 'patrol'; this.timer = 0; this.wp = null; }

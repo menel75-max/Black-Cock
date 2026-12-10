@@ -29,6 +29,18 @@ export const ASSETS = {
   farmer_side2:  'assets/farmer_side2.png',   // chód bokiem, klatka 2
   farmer_front:  'assets/farmer_front.png',   // chód przodem / stanie
   farmer_run:    'assets/farmer_run.png',     // bieg w pościgu
+  // --- kury (wszystkie klatki patrzą w prawo)
+  hen_brown_side:  'assets/hen_brown_side.png',
+  hen_brown_front: 'assets/hen_brown_front.png',  // przód / dziobanie
+  hen_brown_happy: 'assets/hen_brown_happy.png',  // zachwyt (kukuryku), trzepot
+  hen_white_side:  'assets/hen_white_side.png',
+  hen_white_peck:  'assets/hen_white_peck.png',   // dziobanie
+  hen_white_panic: 'assets/hen_white_panic.png',  // trzepot / panika
+  // --- gniazda i jajka
+  nest_empty: 'assets/nest_empty.png',
+  nest_eggs:  'assets/nest_eggs.png',
+  egg:        'assets/egg.png',
+  chick_egg:  'assets/chick_egg.png',
   chick:    'assets/chick.png',
   farmer:   'assets/farmer.png',
   coop:     'assets/coop.png',
@@ -45,6 +57,7 @@ export const ANIM = {
     front: { frames: ['rooster_front'], h: 1.0 },
     back:  { frames: ['rooster_back'],  h: 1.0 },
     panic: { frames: ['rooster'],       h: 1.0 },   // akcja, złapany
+    crow:  { frames: ['rooster_front'], h: 1.08 },  // KUKURYKU!
   },
   farmer: {
     side:  { frames: ['farmer_side1', 'farmer_side2'], h: 1.0 },
@@ -53,6 +66,35 @@ export const ANIM = {
     idle:  { frames: ['farmer_front'], h: 1.0 },
     run:   { frames: ['farmer_run'],   h: 1.0 },
     grab:  { frames: ['farmer'],       h: 1.0 },    // zamykanie w karcerze
+  },
+};
+
+// Rodzaje kur. sit = tekstura kury siedzącej na gnieździe; '@sit:<klucz>' = złożenie
+// pustego gniazda i górnej połowy podanej klatki (gdy nie ma osobnej grafiki).
+export const HEN_TYPES = {
+  brown: {
+    chance: 0.5, feathers: 'brown',
+    anim: {
+      side:  { frames: ['hen_brown_side'] },
+      front: { frames: ['hen_brown_front'] },
+      back:  { frames: ['hen_brown_side'] },
+      peck:  { frames: ['hen_brown_front'] },
+      happy: { frames: ['hen_brown_happy'], h: 1.12 },
+      panic: { frames: ['hen_brown_happy'], h: 1.12 },
+    },
+    sit: 'hen_nest',
+  },
+  white: {
+    chance: 0.5, feathers: 'white',
+    anim: {
+      side:  { frames: ['hen_white_side'] },
+      front: { frames: ['hen_white_side'] },
+      back:  { frames: ['hen_white_side'] },
+      peck:  { frames: ['hen_white_peck'] },
+      happy: { frames: ['hen_white_panic'], h: 1.15 },
+      panic: { frames: ['hen_white_panic'], h: 1.15 },
+    },
+    sit: '@sit:hen_white_side',
   },
 };
 
@@ -84,11 +126,14 @@ export const SFX_FILES = {
 export const SIZES = {
   rooster: 112,
   hen: 80,
-  henNest: 98,
+  henNest: 106,
   chick: 44,
   farmer: 195,
   coop: 400,
   solitary: 215,
+  nest: 76,
+  egg: 30,
+  chickEgg: 56,
 };
 
 // Skala perspektywy: obiekty niżej na ekranie (bliżej kamery) są większe.
@@ -130,7 +175,8 @@ export const OCCLUDERS = [
 export const COOP = { x: 1182, y: 500, door: { x: 1088, y: 506 } };
 export const SOLITARY = { x: 1470, y: 512, collider: { x0: 1380, y0: 470, x1: 1560, y1: 528 } };
 
-// Gdzie kury lubią zakładać gniazda (ustronne miejsca).
+// Ulubione ustronne miejsca na gniazda. Część gniazd losuje się z tej listy,
+// reszta trafia w losowe punkty wybiegu.
 export const NEST_SPOTS = [
   { x: 330, y: 470, label: 'za stogiem' },
   { x: 128, y: 700, label: 'przy balii' },
@@ -149,6 +195,12 @@ export const FARMER_GATE = { x: 612, y: 445 };
 export const FARMER_WAYPOINTS = [
   [612, 520], [760, 600], [900, 560], [1000, 650], [820, 760], [600, 700],
   [420, 640], [280, 720], [250, 580], [700, 650], [1120, 700], [1180, 620],
+];
+
+// Strefy, w których nie stawiamy gniazd (pod przyciskami interfejsu na dole ekranu).
+export const NEST_AVOID = [
+  { x0: 0, y0: 560, x1: 360, y1: 900 },     // przyciski GRZMOT / KUKURYKU
+  { x0: 1240, y0: 600, x1: 1600, y1: 900 }, // joystick
 ];
 
 export const PLAYER_START = { x: 800, y: 650 };
@@ -182,4 +234,12 @@ export const TUNING = {
   jailTime: 6,              // kara w karcerze (s); klikanie skraca
   jailTapReduce: 0.35,
   waveEvery: 400,           // co ile punktów nowa fala
+  nests: 5,                 // ile gniazd na start (losowo rozstawionych)
+  nestsMax: 8,              // +1 gniazdo co falę, do tego limitu
+  nestMinDist: 150,         // minimalny odstęp między gniazdami
+  eggHatchDelay: 3.5,       // po ilu s od "grzmotu" jajka zaczynają się wykluwać
+  crowCooldown: 15,         // odnawianie przycisku KUKURYKU (s)
+  crowRadius: 520,          // zasięg, w którym kury reagują
+  crowHearDist: 560,        // gospodarz słyszy pianie z tej odległości i idzie sprawdzić
+  crowFreeze: 0.8,          // kogut stoi w miejscu podczas piania
 };

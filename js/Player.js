@@ -21,6 +21,7 @@ export class Player extends Entity {
 
   frameKey() {
     if (this.state === 'action' || this.state === 'caught') return 'panic';
+    if (this.crowT > 0) return 'crow';
     return this.dir;
   }
 
@@ -29,6 +30,16 @@ export class Player extends Entity {
     if (this.invuln > 0) {
       this.invuln -= dt;
       this.root.alpha = this.invuln > 0 ? (Math.floor(this.invuln * 12) % 2 ? 0.35 : 1) : 1;
+    }
+
+    if (this.state === 'free' && this.crowT > 0) {
+      // pianie: wyprężenie, trzęsienie, nutki
+      this.crowT -= dt;
+      this.vx = this.vy = 0;
+      const t = TUNING.crowFreeze - this.crowT;
+      this.animate(dt, { speed: 0, override: () => ({ hop: Math.sin(Math.min(1, t * 4) * Math.PI) * 14, sx: 0.92 + Math.sin(t * 40) * 0.03, sy: 1.12 + Math.sin(t * 40) * 0.04, rot: Math.sin(t * 30) * 0.06 }) });
+      if (Math.random() < dt * 10) g.fx.notes(this.x + (Math.random() - 0.5) * 40, this.y - 110, 1);
+      return;
     }
 
     if (this.state === 'free') {
@@ -82,6 +93,8 @@ export class Player extends Entity {
       this.root.visible = false;
     }
   }
+
+  startCrow() { this.crowT = TUNING.crowFreeze; this.squashKick = 1; }
 
   startAction(hen) {
     this.state = 'action';

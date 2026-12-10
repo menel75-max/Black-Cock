@@ -59,6 +59,10 @@ export function makeFxTextures() {
       g.font = 'bold 34px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
       g.lineWidth = 5; g.strokeStyle = '#000'; g.strokeText('~', 20, 20); g.fillStyle = '#fff'; g.fillText('~', 20, 20);
     }),
+    note: tex(40, 48, (g) => {
+      g.font = 'bold 40px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+      g.lineWidth = 6; g.strokeStyle = '#000'; g.strokeText('♪', 20, 24); g.fillStyle = '#ffe14a'; g.fillText('♪', 20, 24);
+    }),
     plus: tex(40, 40, (g) => {
       g.font = 'bold 34px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
       g.lineWidth = 6; g.strokeStyle = '#000'; g.strokeText('♥', 20, 20); g.fillStyle = '#ff6b9a'; g.fillText('♥', 20, 20);
@@ -133,6 +137,14 @@ export class Particles {
       this.spawn(star ? 'star' : 'heart', x + (Math.random() - 0.5) * 50, y, {
         vx: (Math.random() - 0.5) * 60, vy: -70 - Math.random() * 60, life: 1 + Math.random() * 0.4,
         scale: 0.45 + Math.random() * 0.35, grow: 0.3, spin: star ? 4 : 0, sway: star ? 0 : 25,
+      });
+    }
+  }
+  notes(x, y, n = 3) {
+    for (let i = 0; i < n; i++) {
+      this.spawn('note', x + (Math.random() - 0.5) * 50, y, {
+        vx: (Math.random() - 0.5) * 120, vy: -90 - Math.random() * 70, life: 1.1 + Math.random() * 0.4,
+        scale: 0.6 + Math.random() * 0.4, sway: 40, rot: (Math.random() - 0.5) * 0.6,
       });
     }
   }
