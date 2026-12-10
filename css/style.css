@@ -261,6 +261,10 @@ kbd { display: inline-block; min-width: 1.6em; text-align: center; font-family: 
 #musicBtn.off { background: linear-gradient(#eee, #9a9a9a); }
 #musicBtn.off .mIco { text-decoration: line-through; opacity: .6; }
 
+/* ---------- Oznaczenie 18+ (ekran tytułowy, prawy górny róg) */
+#age18 { position: absolute; right: calc(var(--u) * 1.6); top: calc(var(--u) * 1.4); width: calc(var(--u) * 11); height: auto;
+  transform: rotate(6deg); filter: drop-shadow(0 calc(var(--u) * .3) calc(var(--u) * .4) rgba(0,0,0,.6)); pointer-events: none; }
+
 /* ---------- Karaoke (ekran tytułowy, nad przyciskiem GRAJ!) */
 #karaoke { position: absolute; left: 50%; bottom: calc(var(--u) * 10.5); transform: translateX(-50%); width: min(96%, calc(var(--u) * 84));
   text-align: center; pointer-events: none; opacity: 0; transition: opacity .35s; padding: calc(var(--u) * .5) calc(var(--u) * 1.6);
