@@ -56,7 +56,7 @@ export class Game {
     this.layers.ui.addChild(this.progress);
     this.popups = [];
 
-    this.best = +(localStorage.getItem('blackcock_best') || 0);
+    try { this.best = +(localStorage.getItem('blackcock_best') || 0); } catch (e) { this.best = 0; }
     this.ui.ready(this.assets);
     this.toMenu();
 
@@ -130,7 +130,7 @@ export class Game {
     this.state = 'over';
     this.root.classList.remove('chase');
     const rec = this.score > this.best;
-    if (rec) { this.best = this.score; localStorage.setItem('blackcock_best', this.best); }
+    if (rec) { this.best = this.score; try { localStorage.setItem('blackcock_best', this.best); } catch (e) { /* brak storage */ } }
     this.sound.play('gameover');
     this.ui.gameOver(this, this.best, rec);
   }
